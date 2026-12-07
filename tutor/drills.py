@@ -25,6 +25,7 @@ DRILLS = {
     "listen_first": "listen to the passage (hum along) before playing it",
 }
 NEEDS_AT = {"spot", "pause_before"}
+TIP_KINDS = ["note_names", "pattern", "interval", "fingering", "counting", "listening", "body"]
 SPOT_RADIUS = 2
 
 

@@ -129,3 +129,50 @@ def test_recurring_mistake_preset_repeats_one_wrong_note(tmp_path):
     assert PIECE.where(last[0]["mistakes"][0]["time"]) == "Bar 7, beat 2"
     [entry] = memory.read("sim", PIECE.name, root=tmp_path)
     assert entry["count"] == 3
+
+
+# ---- stuck -------------------------------------------------------------------
+B78 = {"scope": 3, "level": "full"}
+G5 = {"type": "wrong_pitch", "time": 9.333, "pitch": 79}
+
+
+def attempt(score, mistakes=None, a=B78, **kw):
+    return dict({"assignment": a, "score": score, "decision": "repeat", "next_assignment": a}, mistakes=mistakes, **kw)
+
+
+def test_not_stuck_after_one_fail_or_a_pass():
+    assert M.stuck([attempt(80)], PIECE) is None
+    assert M.stuck([attempt(80), attempt(90)], PIECE) is None
+    assert M.stuck([], PIECE) is None
+
+
+def test_repeated_fail_without_saved_mistakes():
+    s = M.stuck([attempt(80), attempt(78)], PIECE)          # old rows: no mistakes field
+    assert s["reason"] == ["repeated_fail"] and s["attempts"] == 2
+    assert s["spot"]["time"] is None and s["spot"]["passage"] == B78
+
+
+def test_recurring_mistake_finds_the_spot():
+    other = {"type": "missed", "time": 10.0, "pitch": 76}
+    s = M.stuck([attempt(80, [G5]), attempt(90, [G5, other])], PIECE)     # passed, but the G5 recurs
+    assert s["reason"] == ["recurring_mistake"]
+    assert s["spot"]["where"] == "Bar 7, beat 2" and s["spot"]["pitch"] == 79
+    s = M.stuck([attempt(80, [G5]), attempt(78, [dict(G5, time=9.4)])], PIECE)
+    assert s["reason"] == ["repeated_fail", "recurring_mistake"]
+
+
+def test_strategies_tried_and_whether_they_worked():
+    spot = {"time": 9.333, "passage": B78}
+    drill = dict(B78, drill={"type": "spot", "at": 9.333})
+    h = [attempt(80, [G5]), attempt(78, [G5], stuck_spot=spot, tip_kind="interval", next_assignment=drill),
+         attempt(100, a=drill, next_assignment=B78, decision="resume"),
+         attempt(79, [G5]), attempt(80, [G5], stuck_spot=spot, tip_kind="pattern",
+                                    next_assignment=dict(B78, drill={"type": "dotted"}))]
+    tried = M.strategies_tried(h, PIECE, spot)
+    assert [(t["drill"], t["tip_kind"], t["worked"]) for t in tried] == [
+        ("spot", "interval", False),    # next attempt on the passage: 79, not +10
+        (None, None, False),            # the drill attempt itself (no new drill after it)
+        ("dotted", "pattern", None)]    # no attempt on the passage yet
+    u = M.untried(tried)
+    assert "spot" not in u["drills"] and "dotted" not in u["drills"] and "back_chain" in u["drills"]
+    assert "interval" not in u["tip_kinds"] and "note_names" not in u["tip_kinds"] and "body" in u["tip_kinds"]
