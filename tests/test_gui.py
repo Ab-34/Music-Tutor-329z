@@ -182,3 +182,15 @@ def test_scenarios_page_shows_a_tree_and_compares_runs(tmp_path, monkeypatch):
     assert "back to start" in text and "n001" in text
     at.selectbox[2].set_value(at.selectbox[2].options[1]).run()       # compare with the other run
     assert not at.exception, at.exception
+
+
+def test_tutor_page_shows_a_listen_first_drill(tmp_path, monkeypatch):
+    from tutor.lesson import rondo_piece
+    from tutor.tools import memory
+    monkeypatch.setattr(memory, "ROOT", tmp_path / "memory")
+    a = {"scope": 3, "level": "intermediate", "drill": {"type": "listen_first"}}
+    memory.write_progress("me", rondo_piece().name, {"assignment": a, "history": [], "drill_return": {"scope": 3, "level": "full"}})
+    at = AppTest.from_file(str(sources.ROOT / "gui/views/tutor.py"), default_timeout=60).run()
+    assert not at.exception, at.exception
+    assert any("Drill: listen to the passage" in m.value for m in at.markdown)
+    assert at.get("audio") and any("Listen first" in i.value for i in at.info)

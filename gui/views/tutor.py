@@ -29,6 +29,9 @@ HEADLINES = {
     "easier": "Let's make this one easier",
     "harder": "Good. On to the next level",
     "next_chunk": "Got it. On to the next chunk",
+    "refresher": "A quick refresher",
+    "drill": "Let's try it another way",
+    "resume": "Back to the passage",
     "piece_learned": "You've learned it!",
 }
 
@@ -92,6 +95,13 @@ if last:
 st.subheader("Your assignment" if history else "Your first assignment")
 st.markdown(f"**Play {describe_assignment(P, assignment)}.**"
             + ("" if history else " The tutor starts everyone on the full melody, then adjusts to how it goes."))
+drill = assignment.get("drill")
+if drill and drill["type"] == "listen_first":
+    st.info("**Listen first.** Play the recording two or three times and hum along until you can hear how it goes, "
+            "then play it.")
+    st.audio(C.wav_bytes(tgt.notes), format="audio/wav")
+elif drill:
+    st.caption("This is a short practice drill. When it goes well, the tutor takes you back to the passage.")
 components.html(assignment_html(tgt, "Play this", "Listen first if you like, then play it on your piano or keyboard."),
                 height=height_for(tgt), scrolling=True)
 

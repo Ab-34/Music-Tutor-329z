@@ -19,7 +19,8 @@ st.caption("What the tutor decides along every sequence of assumed outcomes. Eac
            "from the reference policy.")
 
 BADGE = {"relearn_mastered": "🔁 relearn mastered", "regressed_to_start": "⏮️ back to start", "loop": "➰ loop",
-         "ignored_rule": "❔ off-policy", "error": "❌ error"}
+         "same_again": "🔂 same again", "retried_failed_drill": "♻️ failed drill again",
+         "drill_never_resumes": "🕳️ drills never end", "ignored_rule": "❔ off-policy", "error": "❌ error"}
 
 
 def runs() -> list[Path]:
@@ -102,8 +103,10 @@ def walk(parent: str, depth: int) -> None:
                 diff = " · _not in the other run_"
             elif (o.get("decision"), o.get("next_assignment")) != (n.get("decision"), n.get("next_assignment")):
                 diff = f" · **other run:** {o.get('decision')} → {o.get('next_assignment_text')} {badges(o)}"
-        lines.append(f"{'&nbsp;' * 6 * depth}`{n['id']}` **{n['outcome']}** ({n['take_score']}) → "
-                     f"*{n.get('decision')}* → {n.get('next_assignment_text')} {badges(n)}{diff}")
+        tip = f" · {n['tip_kind']} tip" if n.get("tip_kind") not in (None, "note_names") else ""
+        stuck = " 🧱" if n.get("stuck_before") else ""
+        lines.append(f"{'&nbsp;' * 6 * depth}`{n['id']}`{stuck} **{n['outcome']}** ({n['take_score']}) → "
+                     f"*{n.get('decision')}*{tip} → {n.get('next_assignment_text')} {badges(n)}{diff}")
         walk(n["id"], depth + 1)
 
 
@@ -122,6 +125,12 @@ st.markdown(f"**Reason:** {n.get('reason')}")
 st.markdown(f"**Feedback to the learner:** {n.get('feedback')}")
 if n.get("return_to_before"):
     st.caption(f"Refresher in progress; return to {n['return_to_before']}")
+if n.get("stuck_before"):
+    sb = n["stuck_before"]
+    st.markdown(f"**Stuck before this attempt** ({', '.join(sb['reason'])}) at {sb['spot']['where']}. "
+                f"Tip kind used: `{n.get('tip_kind') or 'note_names (not tagged)'}`.")
+    if n.get("tried_before"):
+        st.dataframe(n["tried_before"], hide_index=True)
 st.markdown("**Mastery before this attempt**")
 st.dataframe(n["mastery_before"], hide_index=True)
 if n.get("mistakes"):
