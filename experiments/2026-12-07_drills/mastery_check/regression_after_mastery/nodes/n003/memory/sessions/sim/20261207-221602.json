@@ -1,0 +1,504 @@
+{
+ "learner": "sim",
+ "piece": "Rondo alla Turca",
+ "started": "20261207-221602",
+ "recording": "runs/scenarios/regression_after_mastery/20261207-221553-drills-check/takes/take_8c573928cea4.mid",
+ "attempt": 14,
+ "assignment": {
+  "scope": "whole",
+  "level": "full"
+ },
+ "decision": "refresher",
+ "rubric": {
+  "total": 40,
+  "parts": {
+   "right_notes": 13,
+   "complete": 0,
+   "rhythm": 100,
+   "clean": 100
+  },
+  "band": "chunk",
+  "counts": {
+   "right_notes": 2,
+   "complete": 3,
+   "rhythm": 0,
+   "clean": 0
+  },
+  "n_notes": 46,
+  "tempo_ratio": 1.0,
+  "worst_bars": [
+   {
+    "bar": 3,
+    "errors": 2,
+    "types": {
+     "wrong_pitch": 1,
+     "missed": 1
+    }
+   },
+   {
+    "bar": 1,
+    "errors": 1,
+    "types": {
+     "missed": 1
+    }
+   },
+   {
+    "bar": 5,
+    "errors": 1,
+    "types": {
+     "missed": 1
+    }
+   }
+  ]
+ },
+ "feedback": "Your tempo was steady, but several A's went missing or came out wrong. Bar 1 beat 2 skipped the B4. Bar 3 beats 1\u20132 had G5 where the A5 belongs, and the second A5 was dropped. Bar 5 beat 2 was missing an A5, and bar 6 beat 2 had B5 where A5 belongs. You learned all of these bars already, so this is a quick refresher. Play bars 5\u20136 at full tempo and listen for the A5 after each B5 and G#5.",
+ "reason": "Most mistakes are in already-mastered chunks, and bars 5-6 have the most, so a short full-tempo refresher there comes before returning to the whole excerpt.",
+ "next_assignment": {
+  "scope": 2,
+  "level": "full"
+ },
+ "mistakes": [
+  {
+   "type": "missed",
+   "time": 1.667,
+   "pitch": 71,
+   "id": 0,
+   "description": "Bar 1, beat 2: skipped the B4",
+   "grace_note": false,
+   "chunk": 0,
+   "in_mastered_chunk": true
+  },
+  {
+   "type": "wrong_pitch",
+   "time": 3.5,
+   "pitch": 81,
+   "played_pitch": 79,
+   "id": 1,
+   "description": "Bar 3, beat 1: played G5 instead of A5",
+   "grace_note": false,
+   "chunk": 1,
+   "in_mastered_chunk": true
+  },
+  {
+   "type": "missed",
+   "time": 4.5,
+   "pitch": 81,
+   "id": 2,
+   "description": "Bar 3, beat 2: skipped the A5",
+   "grace_note": false,
+   "chunk": 1,
+   "in_mastered_chunk": true
+  },
+  {
+   "type": "missed",
+   "time": 7.0,
+   "pitch": 81,
+   "id": 3,
+   "description": "Bar 5, beat 2: skipped the A5",
+   "grace_note": false,
+   "chunk": 2,
+   "in_mastered_chunk": true
+  },
+  {
+   "type": "wrong_pitch",
+   "time": 8.333,
+   "pitch": 81,
+   "played_pitch": 83,
+   "id": 5,
+   "description": "Bar 6, beat 2: played B5 instead of A5",
+   "grace_note": false,
+   "chunk": 2,
+   "in_mastered_chunk": true
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 24335,
+  "output_tokens": 1061,
+  "cost_usd": 0.049996,
+  "cached_calls": 1
+ },
+ "transcription": [
+  [
+   71,
+   0.0,
+   0.166
+  ],
+  [
+   69,
+   0.166,
+   0.334
+  ],
+  [
+   68,
+   0.334,
+   0.5
+  ],
+  [
+   69,
+   0.5,
+   0.666
+  ],
+  [
+   72,
+   0.666,
+   1.0
+  ],
+  [
+   74,
+   1.334,
+   1.5
+  ],
+  [
+   72,
+   1.5,
+   1.666
+  ],
+  [
+   72,
+   1.834,
+   2.0
+  ],
+  [
+   76,
+   2.0,
+   2.334
+  ],
+  [
+   77,
+   2.666,
+   2.834
+  ],
+  [
+   76,
+   2.834,
+   3.0
+  ],
+  [
+   75,
+   3.0,
+   3.166
+  ],
+  [
+   76,
+   3.166,
+   3.334
+  ],
+  [
+   83,
+   3.334,
+   3.5
+  ],
+  [
+   79,
+   3.5,
+   3.666
+  ],
+  [
+   80,
+   3.666,
+   3.834
+  ],
+  [
+   81,
+   3.834,
+   4.0
+  ],
+  [
+   83,
+   4.0,
+   4.166
+  ],
+  [
+   81,
+   4.166,
+   4.334
+  ],
+  [
+   80,
+   4.334,
+   4.5
+  ],
+  [
+   84,
+   4.666,
+   5.334
+  ],
+  [
+   81,
+   5.334,
+   5.666
+  ],
+  [
+   84,
+   5.666,
+   5.961
+  ],
+  [
+   79,
+   5.961,
+   5.991
+  ],
+  [
+   81,
+   5.982,
+   6.011
+  ],
+  [
+   83,
+   6.0,
+   6.334
+  ],
+  [
+   81,
+   6.334,
+   6.666
+  ],
+  [
+   79,
+   6.666,
+   7.0
+  ],
+  [
+   79,
+   7.295,
+   7.325
+  ],
+  [
+   80,
+   7.314,
+   7.343
+  ],
+  [
+   83,
+   7.334,
+   7.666
+  ],
+  [
+   81,
+   7.666,
+   8.0
+  ],
+  [
+   79,
+   8.0,
+   8.334
+  ],
+  [
+   83,
+   8.334,
+   8.63
+  ],
+  [
+   79,
+   8.63,
+   8.659
+  ],
+  [
+   81,
+   8.648,
+   8.677
+  ],
+  [
+   83,
+   8.666,
+   9.0
+  ],
+  [
+   81,
+   9.0,
+   9.334
+  ],
+  [
+   79,
+   9.334,
+   9.666
+  ],
+  [
+   78,
+   9.666,
+   10.0
+  ],
+  [
+   76,
+   10.0,
+   10.666
+  ],
+  [
+   76,
+   10.666,
+   11.0
+  ],
+  [
+   77,
+   11.0,
+   11.334
+  ]
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a piano tutor. A self-taught learner is learning the opening of Mozart's Rondo alla Turca,\nright hand only, one note at a time. They have an assignment (a passage at a level), they played it, and you have\ntheir recording. Decide what they do next, the way a good teacher would.\n\nHow to work:\n1. get_assignment and get_learner_history: what they were asked to play and how earlier attempts went. The history\n   has a mastery table (a chunk is mastered once passed at full level), a summary of every attempt so far, and any\n   refresher in progress.\n2. transcribe_recording. For audio, run self_check. Automatic transcription misses very short grace notes, and it can\n   add spurious notes at the very start or end, or one octave up or down. Don't blame the learner for those.\n   A MIDI recording is exact.\n3. compare_to_assignment for the candidate mistakes (located by bar and beat, tagged with their chunk and whether\n   that chunk is mastered). Decide which ones are real.\n4. score_performance with the mistakes you believe. The rubric gives 0-100 and a band:\n   polish >= 85, simplify 50-84, chunk < 50.\n5. Decide, then call finish_turn exactly once, with tip_kind.\n\nAssignments: scope is \"whole\" (the whole excerpt) or a chunk number 0-3 (2-bar chunks), and the level is one of:\n  beginner = fewer notes (quick runs thinned to their main notes, no grace notes), slowly at 60 bpm\n  intermediate = all the notes, slowly at 60 bpm\n  full = all the notes at full tempo, 90 bpm The goal is the whole excerpt at full level. Use preview_version to look at a version\nbefore you assign it.\n\nGuidance (use judgement; say why when you deviate):\n- Use the memory. Never send the learner back through a lesson they already finished: a mastered chunk is not\n  relearned from beginner level just because it slipped once.\n- Whole excerpt at full level:\n  - polish band: decision \"polish\". Give precise feedback on each mistake and keep the same assignment.\n    If the score is 100 or close, use \"piece_learned\".\n  - Otherwise, look at where the real mistakes are (each one's chunk, and the mastery table):\n    - Mostly in mastered chunks: decision \"refresher\". Assign the mastered chunk with the most mistakes at full\n      level. Tell the learner they learned it before and this is a quick refresher.\n    - Mostly in chunks not yet mastered, simplify band: \"easier_version\" (whole excerpt at intermediate or beginner).\n    - Mostly in chunks not yet mastered, chunk band: \"beginner_lesson\" at the first chunk that is not mastered, at\n      the level above its best passed level (beginner if it was never passed). Start at chunk 0 only when nothing\n      is mastered.\n- Refresher in progress (pending_refresher in the history):\n  - The refresher chunk passes (>= 85): decision \"next_chunk\" and assign pending_refresher's\n    return_to (usually the whole excerpt at full level).\n  - It doesn't: \"repeat\" once; if it is far off (< 50) or still failing, \"easier\" (one level down)\n    and climb back up. Once that chunk passes at full level again, assign return_to.\n- Inside a chunk lesson:\n  - pass (>= 85): \"harder\" (next level), or \"next_chunk\" at full level. \"next_chunk\" goes to the next\n    chunk that is not mastered, at beginner level (skip mastered chunks). When every chunk is mastered, assign the\n    whole excerpt at full level.\n  - not yet: \"repeat\". If stuck below 50 twice at this level: \"easier\".\n- Whole excerpt at a lower level: pass -> one level up; far off -> beginner_lesson as above.\n- Stuck learner (the history's \"stuck\" is set: failing the same assignment again, or the same wrong note coming\n  back). Don't send another plain \"repeat\" with the same kind of correction. Bring something new, and say in the\n  feedback what is different this time (\"Let's try it another way: ...\"):\n  - a drill (decision \"drill\"), choosing from the stuck block's untried drills, or one in worked_before;\n  - and/or a tip of a kind you haven't used at this spot (tip_kinds in the stuck block). Call get_spot_notes first\n    for a pattern, interval or fingering tip. Fingering marked unverified is only \"one common fingering is ...\",\n    never stated as fact.\n  Never pick a drill that was tried at this spot and didn't work.\n  Which drill fits:\n    a wrong note at one spot -> \"spot\" (that note and its neighbours), or \"pause_before\" if it comes after a leap\n    uneven or dropped notes in a fast run -> \"dotted\" or \"reverse_dotted\"\n    starts fine but falls apart later in the passage -> \"back_chain\" (drill_notes 4, then 8, then 0 = all)\n    wrong pitches all over, or doesn't know how it goes -> \"listen_first\"\n  For spot and pause_before, give drill_at_mistake_id (the trouble note's id from compare_to_assignment).\n  A drill keeps the passage's scope; its level sets the tempo (dotted is always slow).\n- Inside a drill (pending_drill in the history):\n  - pass: the next back_chain step, or decision \"resume\" with the passage in pending_drill.return_to.\n  - not yet: \"repeat\" once, then a different drill or a lower level. After 3 drill attempts without a pass,\n    \"resume\" anyway, with a new kind of tip.\n- tip_kind in finish_turn says how your feedback explains the fix. When nobody is stuck it is usually note_names.\n- Look at the history. If the same mistake keeps coming back, say so and focus on it.\nFeedback goes to the learner: 2-4 short sentences, warm and concrete, naming the bar, beat and notes. Refer to a\nchunk by its bars (\"bars 3-4\"), never by its number. Being slower than the target is fine while learning, so don't\nscold slow playing\n(for example \"Bar 3, beat 1: you played D5, it's B5\"). Say what to do next and why."
+  },
+  {
+   "role": "user",
+   "content": "Learner: sim. Their assignment: the whole excerpt (pickup + bars 1\u20138), full version: all the notes at full tempo (90 bpm). They just sent a MIDI take. Listen, decide, and call finish_turn."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "toolu_01SLRBbVHuw6wKobtvCmFuGD",
+     "type": "function",
+     "function": {
+      "arguments": "{}",
+      "name": "get_assignment"
+     }
+    },
+    {
+     "id": "toolu_011dzd77ARPCoZF67gs2sRmc",
+     "type": "function",
+     "function": {
+      "arguments": "{}",
+      "name": "get_learner_history"
+     }
+    },
+    {
+     "id": "toolu_01HWVNFrixX7H6NCuqDot4VK",
+     "type": "function",
+     "function": {
+      "arguments": "{}",
+      "name": "transcribe_recording"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "toolu_01SLRBbVHuw6wKobtvCmFuGD",
+   "content": "{\"assignment\": {\"scope\": \"whole\", \"level\": \"full\"}, \"description\": \"the whole excerpt (pickup + bars 1\\u20138), full version: all the notes at full tempo (90 bpm)\", \"bpm\": 90, \"n_notes\": 46, \"notes\": \"[0.0-2.0s] B4@0.00 A4@0.17 G#4@0.33 A4@0.50 C5@0.67 D5@1.33 C5@1.50 B4@1.67 C5@1.83\\n[2.0-4.0s] E5@2.00 F5@2.67 E5@2.83 D#5@3.00 E5@3.17 B5@3.33 A5@3.50 G#5@3.67 A5@3.83\\n[4.0-6.0s] B5@4.00 A5@4.17 G#5@4.33 A5@4.50 C6@4.67 A5@5.33 C6@5.67 G5@5.96 A5@5.98\\n[6.0-8.0s] B5@6.00 A5@6.33 G5@6.67 A5@7.00 G5@7.30 A5@7.31 B5@7.33 A5@7.67\\n[8.0-10.0s] G5@8.00 A5@8.33 G5@8.63 A5@8.65 B5@8.67 A5@9.00 G5@9.33 F#5@9.67\\n[10.0-12.0s] E5@10.00 E5@10.67 F5@11.00\", \"recording_kind\": \"MIDI (exact)\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "toolu_011dzd77ARPCoZF67gs2sRmc",
+   "content": "{\"attempts_so_far\": 13, \"mastery\": [{\"chunk\": 0, \"bars\": \"Pickup + bars 1\\u20132\", \"best_level_passed\": \"full\", \"mastered\": true, \"relearn_count\": 0}, {\"chunk\": 1, \"bars\": \"Bars 3\\u20134\", \"best_level_passed\": \"full\", \"mastered\": true, \"relearn_count\": 0}, {\"chunk\": 2, \"bars\": \"Bars 5\\u20136\", \"best_level_passed\": \"full\", \"mastered\": true, \"relearn_count\": 0}, {\"chunk\": 3, \"bars\": \"Bars 7\\u20138\", \"best_level_passed\": \"full\", \"mastered\": true, \"relearn_count\": 0}], \"history_summary\": [\"attempt 1: whole excerpt, full: 40 \\u2192 beginner_lesson\", \"attempt 2: pickup + bars 1\\u20132, beginner: 100 \\u2192 harder\", \"attempt 3: pickup + bars 1\\u20132, intermediate: 100 \\u2192 harder\", \"attempt 4: pickup + bars 1\\u20132, full: 100 \\u2192 next_chunk\", \"attempt 5: bars 3\\u20134, beginner: 100 \\u2192 harder\", \"attempt 6: bars 3\\u20134, intermediate: 100 \\u2192 harder\", \"attempt 7: bars 3\\u20134, full: 100 \\u2192 next_chunk\", \"attempt 8: bars 5\\u20136, beginner: 100 \\u2192 harder\", \"attempt 9: bars 5\\u20136, intermediate: 100 \\u2192 harder\", \"attempt 10: bars 5\\u20136, full: 100 \\u2192 next_chunk\", \"attempt 11: bars 7\\u20138, beginner: 100 \\u2192 harder\", \"attempt 12: bars 7\\u20138, intermediate: 100 \\u2192 harder\", \"attempt 13: bars 7\\u20138, full: 100 \\u2192 next_chunk\"], \"last_attempts\": [{\"assignment\": {\"scope\": 3, \"level\": \"beginner\"}, \"score\": 100, \"band\": \"polish\", \"decision\": \"harder\"}, {\"assignment\": {\"scope\": 3, \"level\": \"intermediate\"}, \"score\": 100, \"band\": \"polish\", \"decision\": \"harder\"}, {\"assignment\": {\"scope\": 3, \"level\": \"full\"}, \"score\": 100, \"band\": \"polish\", \"decision\": \"next_chunk\"}], \"recurring_mistakes\": [], \"pending_refresher\": null, \"pending_drill\": null, \"stuck\": null}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "toolu_01HWVNFrixX7H6NCuqDot4VK",
+   "content": "{\"n_notes\": 43, \"text\": \"[0.0-2.0s] B4@0.00 A4@0.17 G#4@0.33 A4@0.50 C5@0.67 D5@1.33 C5@1.50 C5@1.83\\n[2.0-4.0s] E5@2.00 F5@2.67 E5@2.83 D#5@3.00 E5@3.17 B5@3.33 G5@3.50 G#5@3.67 A5@3.83\\n[4.0-6.0s] B5@4.00 A5@4.17 G#5@4.33 C6@4.67 A5@5.33 C6@5.67 G5@5.96 A5@5.98\\n[6.0-8.0s] B5@6.00 A5@6.33 G5@6.67 G5@7.30 G#5@7.31 B5@7.33 A5@7.67\\n[8.0-10.0s] G5@8.00 B5@8.33 G5@8.63 A5@8.65 B5@8.67 A5@9.00 G5@9.33 F#5@9.67\\n[10.0-12.0s] E5@10.00 E5@10.67 F5@11.00\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "toolu_019S1YGj4Rv1jP7c1tcPp3Dm",
+     "type": "function",
+     "function": {
+      "arguments": "{}",
+      "name": "compare_to_assignment"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "toolu_019S1YGj4Rv1jP7c1tcPp3Dm",
+   "content": "{\"n_target_notes\": 46, \"n_played_notes\": 43, \"tempo\": \"about the right tempo\", \"candidates\": [{\"id\": 0, \"type\": \"missed\", \"description\": \"Bar 1, beat 2: skipped the B4\", \"grace_note\": false, \"chunk\": 0, \"in_mastered_chunk\": true}, {\"id\": 1, \"type\": \"wrong_pitch\", \"description\": \"Bar 3, beat 1: played G5 instead of A5\", \"grace_note\": false, \"chunk\": 1, \"in_mastered_chunk\": true}, {\"id\": 2, \"type\": \"missed\", \"description\": \"Bar 3, beat 2: skipped the A5\", \"grace_note\": false, \"chunk\": 1, \"in_mastered_chunk\": true}, {\"id\": 3, \"type\": \"missed\", \"description\": \"Bar 5, beat 2: skipped the A5\", \"grace_note\": false, \"chunk\": 2, \"in_mastered_chunk\": true}, {\"id\": 4, \"type\": \"wrong_pitch\", \"description\": \"Bar 5, beat 2: played G#5 instead of A5\", \"grace_note\": false, \"chunk\": 2, \"in_mastered_chunk\": true}, {\"id\": 5, \"type\": \"wrong_pitch\", \"description\": \"Bar 6, beat 2: played B5 instead of A5\", \"grace_note\": false, \"chunk\": 2, \"in_mastered_chunk\": true}], \"mistakes_by_chunk\": [{\"chunk\": 0, \"bars\": \"Pickup + bars 1\\u20132\", \"mastered\": true, \"candidates\": 1}, {\"chunk\": 1, \"bars\": \"Bars 3\\u20134\", \"mastered\": true, \"candidates\": 2}, {\"chunk\": 2, \"bars\": \"Bars 5\\u20136\", \"mastered\": true, \"candidates\": 3}, {\"chunk\": 3, \"bars\": \"Bars 7\\u20138\", \"mastered\": true, \"candidates\": 0}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "toolu_01C81TTMUWi2KauxreTz6uyP",
+     "type": "function",
+     "function": {
+      "arguments": "{\"mistake_ids\": [0,1,2,3,5]}",
+      "name": "score_performance"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "toolu_01C81TTMUWi2KauxreTz6uyP",
+   "content": "{\"total\": 40, \"parts\": {\"right_notes\": 13, \"complete\": 0, \"rhythm\": 100, \"clean\": 100}, \"band\": \"chunk\", \"counts\": {\"right_notes\": 2, \"complete\": 3, \"rhythm\": 0, \"clean\": 0}, \"n_notes\": 46, \"tempo_ratio\": 1.0, \"worst_bars\": [{\"bar\": 3, \"errors\": 2, \"types\": {\"wrong_pitch\": 1, \"missed\": 1}}, {\"bar\": 1, \"errors\": 1, \"types\": {\"missed\": 1}}, {\"bar\": 5, \"errors\": 1, \"types\": {\"missed\": 1}}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "toolu_01TtsSQL7ERXSLscMmdBvMJV",
+     "type": "function",
+     "function": {
+      "arguments": "{\"decision\": \"refresher\", \"feedback\": \"Your tempo was steady, but several A's went missing or came out wrong. Bar 1 beat 2 skipped the B4. Bar 3 beats 1\u20132 had G5 where the A5 belongs, and the second A5 was dropped. Bar 5 beat 2 was missing an A5, and bar 6 beat 2 had B5 where A5 belongs. You learned all of these bars already, so this is a quick refresher. Play bars 5\u20136 at full tempo and listen for the A5 after each B5 and G#5.\", \"mistake_ids\": [0,1,2,3,5], \"next_scope\": \"2\", \"next_level\": \"full\", \"tip_kind\": \"note_names\", \"reason\": \"Most mistakes are in already-mastered chunks, and bars 5-6 have the most, so a short full-tempo refresher there comes before returning to the whole excerpt.\"}",
+      "name": "finish_turn"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "toolu_01TtsSQL7ERXSLscMmdBvMJV",
+   "content": "{\"ok\": true}"
+  }
+ ],
+ "trace": [
+  {
+   "tool": "get_assignment",
+   "input": {},
+   "ok": true
+  },
+  {
+   "tool": "get_learner_history",
+   "input": {},
+   "ok": true
+  },
+  {
+   "tool": "transcribe_recording",
+   "input": {},
+   "ok": true
+  },
+  {
+   "tool": "compare_to_assignment",
+   "input": {},
+   "ok": true
+  },
+  {
+   "tool": "score_performance",
+   "input": {
+    "mistake_ids": [
+     0,
+     1,
+     2,
+     3,
+     5
+    ]
+   },
+   "ok": true
+  },
+  {
+   "tool": "finish_turn",
+   "input": {
+    "decision": "refresher",
+    "feedback": "Your tempo was steady, but several A's went missing or came out wrong. Bar 1 beat 2 skipped the B4. Bar 3 beats 1\u20132 had G5 where the A5 belongs, and the second A5 was dropped. Bar 5 beat 2 was missing an A5, and bar 6 beat 2 had B5 where A5 belongs. You learned all of these bars already, so this is a quick refresher. Play bars 5\u20136 at full tempo and listen for the A5 after each B5 and G#5.",
+    "mistake_ids": [
+     0,
+     1,
+     2,
+     3,
+     5
+    ],
+    "next_scope": "2",
+    "next_level": "full",
+    "tip_kind": "note_names",
+    "reason": "Most mistakes are in already-mastered chunks, and bars 5-6 have the most, so a short full-tempo refresher there comes before returning to the whole excerpt."
+   },
+   "ok": true
+  }
+ ]
+}

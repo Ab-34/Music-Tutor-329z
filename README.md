@@ -160,6 +160,34 @@ has its own copy of the learner's memory.
 - **Output:** results go to `runs/scenarios/<name>/<time>-<label>/`: `tree.json` and `summary.md`.
 - **Viewing:** open the **Scenario trees** page in the GUI to browse a run or compare two runs.
 
+## Drills and tips for a stuck learner
+
+A learner counts as **stuck** when they fail the same assignment twice in a row, or when the same wrong note comes
+back in 2 of their last 3 attempts (`tutor/mastery.py: stuck`). When that happens, the tutor doesn't just say
+"again". It brings something new:
+
+- **A drill** (`tutor/drills.py`). Drills are recorded and scored like any assignment. Once one passes, the tutor
+  returns the learner to the passage.
+
+  | Drill | What it does |
+  |---|---|
+  | `spot` | The trouble note and its neighbours |
+  | `dotted` / `reverse_dotted` | The passage slowly, in long-short or short-long rhythm |
+  | `back_chain` | The last 4 notes, then 8, then all |
+  | `pause_before` | A beat of rest before the trouble note |
+  | `listen_first` | The tutor page plays the passage to hum along with first |
+
+- **A tip of a different kind.** The kinds are pattern, interval, fingering, counting, listening and body, as
+  opposed to a plain note-name correction. `get_spot_notes` (`tutor/knowledge.py`) gives the agent computed facts
+  about the spot: the notes, the intervals, the figure's shape (turns, steps, leaps), and whether it's a fast run.
+
+Memory records each turn's tip kind and drill, and whether the next attempt on the passage improved. The tutor
+picks from what it hasn't tried at that spot, and never retries a drill that didn't work.
+
+**Fingering.** `tutor/knowledge/rondo.json` has a remark per bar, but the fingering fields are empty on purpose.
+Fill them in and set `"verified": true` only after checking them at the piano. Until then, the tutor offers
+fingering only as "one common fingering is…".
+
 ## Audio path (transcription, synthesis, self-check)
 
 ```bash
@@ -216,7 +244,9 @@ tutor/llm.py              OpenRouter client, budget ledger, cache (TUTOR_MODEL, 
 data/make_perturbations.py  eval set builder
 eval/                     run_eval, grade_detection, grade_transcription
 eval/scenarios/           scenario trees: synthetic takes, presets, flags, runner (python -m eval.scenarios)
-tutor/mastery.py          per-chunk mastery from a learner's history
+tutor/mastery.py          per-chunk mastery, stuck detection, strategies tried
+tutor/drills.py           practice drills (spot, dotted, back_chain, ...) and tip kinds
+tutor/knowledge.py        spot notes for tips (+ knowledge/rondo.json bar remarks)
 examples/                 bundled quick-start example (+ make_example.py to regenerate it)
 ```
 
