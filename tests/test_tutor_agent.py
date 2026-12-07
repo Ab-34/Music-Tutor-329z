@@ -120,3 +120,18 @@ def test_every_turn_saves_a_full_transcript(tmp_path, monkeypatch):
     roles = [m["role"] for m in tr["messages"]]
     assert roles[:2] == ["system", "user"] and roles.count("tool") == 3       # every tool result is kept
     assert tr["transcription"] and tr["trace"][-1]["tool"] == "finish_turn"
+
+
+def test_memory_root_keeps_learners_in_separate_folders(tmp_path, monkeypatch):
+    steps = [[("transcribe_recording", {})], [("compare_to_assignment", {})],
+             [("finish_turn", {"decision": "beginner_lesson", "feedback": "Bars 1-2.", "next_scope": "0",
+                               "next_level": "beginner", "reason": "far off"})]]
+    a, b = tmp_path / "a", tmp_path / "b"
+    chat, _ = scripted(steps)
+    monkeypatch.setattr(llm, "chat", chat)
+    T.run_tutor_turn("sim", take(tmp_path, "struggling", T.FIRST_ASSIGNMENT), PIECE, memory_root=a)
+    assert T.current_assignment("sim", PIECE, memory_root=a) == {"scope": 0, "level": "beginner"}
+    assert T.current_assignment("sim", PIECE, memory_root=b) == T.FIRST_ASSIGNMENT     # untouched
+    assert T.current_assignment("sim", PIECE) == T.FIRST_ASSIGNMENT                    # default store untouched
+    assert memory.read("sim", PIECE.name, root=a) and not memory.read("sim", PIECE.name)
+    assert T.load_transcripts("sim", a / "sessions")                                   # transcripts in the root

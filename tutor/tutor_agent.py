@@ -159,6 +159,7 @@ class TutorSession:
     rubric: rubric.Rubric | None = None
     result: dict | None = None
     trace: list[dict] = field(default_factory=list)
+    memory_root: Path | None = None
 
     @property
     def is_audio(self) -> bool:
@@ -177,7 +178,7 @@ class TutorSession:
 
     def get_learner_history(self):
         hist = self.progress.get("history", [])[-8:]
-        recurring = sorted(memory.read(self.learner, self.piece.name), key=lambda e: -e["count"])[:6]
+        recurring = sorted(memory.read(self.learner, self.piece.name, root=self.memory_root), key=lambda e: -e["count"])[:6]
         return {"attempts_so_far": len(self.progress.get("history", [])),
                 "recent_attempts": [{k: h.get(k) for k in ("assignment", "score", "band", "decision")} for h in hist],
                 "recurring_mistakes": [{"type": e["type"], "note": pitch_name(e["pitch"]) if e.get("pitch") else None,
@@ -247,19 +248,22 @@ class TutorSession:
             raise RuntimeError("no transcription yet; call transcribe_recording first")
 
 
-def current_assignment(learner: str, piece: Piece | None = None) -> dict:
+def current_assignment(learner: str, piece: Piece | None = None, memory_root: Path | None = None) -> dict:
     piece = piece or rondo_piece()
-    return memory.read_progress(learner, piece.name).get("assignment") or dict(FIRST_ASSIGNMENT)
+    return memory.read_progress(learner, piece.name, root=memory_root).get("assignment") or dict(FIRST_ASSIGNMENT)
 
 
 def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_event=None,
-                   max_turns: int = 16, save: bool = True) -> dict:
+                   max_turns: int = 16, save: bool = True, memory_root: Path | None = None) -> dict:
+    """memory_root: keep this learner's progress, mistakes and transcripts in that folder (default memory_store/
+    and runs/tutor_sessions/). The scenario harness gives every tree node its own folder."""
     import time
     started = time.strftime("%Y%m%d-%H%M%S")
     piece = piece or rondo_piece()
-    progress = memory.read_progress(learner, piece.name)
+    progress = memory.read_progress(learner, piece.name, root=memory_root)
+    tx_root = Path(memory_root) / "sessions" if memory_root is not None else None
     assignment = progress.get("assignment") or dict(FIRST_ASSIGNMENT)
-    s = TutorSession(learner, recording, piece, assignment, progress)
+    s = TutorSession(learner, recording, piece, assignment, progress, memory_root=memory_root)
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": f"Learner: {learner}. Their assignment: "
                                             f"{describe_assignment(piece, assignment)}. "
@@ -276,7 +280,7 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
             out["transcript"] = str(save_transcript(learner, {
                 "learner": learner, "piece": piece.name, "started": started, "recording": str(recording),
                 "assignment": assignment, "error": out["error"], "usage": usage, "messages": messages,
-                "trace": s.trace}))
+                "trace": s.trace}, root=tx_root))
         return out
     out.update(s.result, rubric=s.rubric.to_dict() if s.rubric else None,
                next_assignment_text=describe_assignment(piece, s.result["next_assignment"]))
@@ -285,14 +289,14 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
         if mistakes:  # mistake log keyed on piece time so chunks and whole-piece attempts line up
             t = s.tgt
             memory.write(learner, piece.name, [dict(m, time=round(t.to_piece_time(float(m["time"])), 3))
-                                               for m in mistakes])
+                                               for m in mistakes], root=memory_root)
         progress.setdefault("history", []).append({
             "assignment": assignment, "score": out["rubric"]["total"] if out["rubric"] else None,
             "band": out["rubric"]["band"] if out["rubric"] else None, "decision": s.result["decision"],
             "feedback": s.result["feedback"], "reason": s.result["reason"],
             "next_assignment": s.result["next_assignment"], "recording": str(recording)})
         progress["assignment"] = s.result["next_assignment"]
-        memory.write_progress(learner, piece.name, progress)
+        memory.write_progress(learner, piece.name, progress, root=memory_root)
     if save:
         out["transcript"] = str(save_transcript(learner, {
             "learner": learner, "piece": piece.name, "started": started, "recording": str(recording),
@@ -301,5 +305,5 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
             "reason": out.get("reason"), "next_assignment": out.get("next_assignment"),
             "mistakes": out.get("mistakes"), "error": out.get("error"), "usage": usage,
             "transcription": [[n.pitch, round(n.onset, 3), round(n.offset, 3)] for n in (s.perf or [])],
-            "messages": messages, "trace": s.trace}))
+            "messages": messages, "trace": s.trace}, root=tx_root))
     return out
