@@ -52,7 +52,7 @@ def test_far_off_take_starts_a_beginner_lesson_and_progress_is_saved(tmp_path, m
         [("compare_to_assignment", {})],
         [("score_performance", {})],
         [("preview_version", {"scope": "0", "level": "beginner"})],
-        [("finish_turn", {"decision": "beginner_lesson", "feedback": "Let's start with bars 1-2.",
+        [("finish_turn", {"tip_kind": "note_names", "decision": "beginner_lesson", "feedback": "Let's start with bars 1-2.",
                           "next_scope": "0", "next_level": "beginner", "reason": "score in the chunk band"})],
     ])
     monkeypatch.setattr(llm, "chat", chat)
@@ -74,7 +74,7 @@ def test_far_off_take_starts_a_beginner_lesson_and_progress_is_saved(tmp_path, m
 def test_agent_can_keep_only_the_mistakes_it_believes(tmp_path, monkeypatch):
     chat, _ = scripted([
         [("transcribe_recording", {})], [("compare_to_assignment", {})],
-        [("finish_turn", {"decision": "polish", "feedback": "Only bar 3.", "mistake_ids": [0],
+        [("finish_turn", {"tip_kind": "note_names", "decision": "polish", "feedback": "Only bar 3.", "mistake_ids": [0],
                           "next_scope": "whole", "next_level": "full", "reason": "close"})],
     ])
     monkeypatch.setattr(llm, "chat", chat)
@@ -86,9 +86,9 @@ def test_agent_can_keep_only_the_mistakes_it_believes(tmp_path, monkeypatch):
 def test_invalid_next_assignment_is_reported_back_and_can_be_fixed(tmp_path, monkeypatch):
     chat, seen = scripted([
         [("transcribe_recording", {})],
-        [("finish_turn", {"decision": "next_chunk", "feedback": "x", "next_scope": "9", "next_level": "full",
+        [("finish_turn", {"tip_kind": "note_names", "decision": "next_chunk", "feedback": "x", "next_scope": "9", "next_level": "full",
                           "reason": "r"})],
-        [("finish_turn", {"decision": "next_chunk", "feedback": "x", "next_scope": "1", "next_level": "beginner",
+        [("finish_turn", {"tip_kind": "note_names", "decision": "next_chunk", "feedback": "x", "next_scope": "1", "next_level": "beginner",
                           "reason": "r"})],
     ])
     monkeypatch.setattr(llm, "chat", chat)
@@ -110,7 +110,7 @@ def test_every_turn_saves_a_full_transcript(tmp_path, monkeypatch):
     monkeypatch.setattr(T, "TRANSCRIPTS", tmp_path / "sessions")
     chat, _ = scripted([
         [("transcribe_recording", {})], [("compare_to_assignment", {})],
-        [("finish_turn", {"decision": "polish", "feedback": "Nice.", "next_scope": "whole", "next_level": "full",
+        [("finish_turn", {"tip_kind": "note_names", "decision": "polish", "feedback": "Nice.", "next_scope": "whole", "next_level": "full",
                           "reason": "close"})],
     ])
     monkeypatch.setattr(llm, "chat", chat)
@@ -124,7 +124,7 @@ def test_every_turn_saves_a_full_transcript(tmp_path, monkeypatch):
 
 def test_memory_root_keeps_learners_in_separate_folders(tmp_path, monkeypatch):
     steps = [[("transcribe_recording", {})], [("compare_to_assignment", {})],
-             [("finish_turn", {"decision": "beginner_lesson", "feedback": "Bars 1-2.", "next_scope": "0",
+             [("finish_turn", {"tip_kind": "note_names", "decision": "beginner_lesson", "feedback": "Bars 1-2.", "next_scope": "0",
                                "next_level": "beginner", "reason": "far off"})]]
     a, b = tmp_path / "a", tmp_path / "b"
     chat, _ = scripted(steps)
@@ -149,7 +149,7 @@ def seed(name):
 
 
 def finish(decision, scope, level):
-    return [("finish_turn", {"decision": decision, "feedback": "f", "next_scope": str(scope),
+    return [("finish_turn", {"tip_kind": "note_names", "decision": decision, "feedback": "f", "next_scope": str(scope),
                              "next_level": level, "reason": "r"})]
 
 
@@ -211,3 +211,101 @@ def test_refresher_must_be_a_mastered_chunk_at_full_level(tmp_path, monkeypatch)
     assert [t["ok"] for t in res["trace"]] == [True, False, False, True]
     assert "mastered chunk at full level" in res["trace"][1]["error"]
     assert res["next_assignment"] == {"scope": 1, "level": "full"}
+
+
+# ---- drills and tips -----------------------------------------------------------
+B78 = {"scope": 3, "level": "full"}
+
+
+def drill_finish(drill_type, scope=3, level="full", tip="interval", **extra):
+    return [("finish_turn", {"tip_kind": tip, "decision": "drill", "feedback": "f", "next_scope": str(scope),
+                             "next_level": level, "reason": "r", "drill_type": drill_type, **extra})]
+
+
+def turn(monkeypatch, steps, a, score, tmp_path, wrong_at=None):
+    chat, seen = scripted(steps)
+    monkeypatch.setattr(llm, "chat", chat)
+    path, _ = make_take(PIECE, a, score, None, 0, tmp_path, wrong_at=wrong_at)
+    return T.run_tutor_turn("sim", str(path), PIECE), seen
+
+
+def test_stuck_learner_history_and_spot_notes(tmp_path, monkeypatch):
+    seed("recurring_mistake")
+    res, seen = turn(monkeypatch, [[("get_learner_history", {})], [("transcribe_recording", {})],
+                                   [("compare_to_assignment", {})], [("get_spot_notes", {"bar": 7, "beat": 2})],
+                                   finish("repeat", 3, "full")], B78, 80, tmp_path, wrong_at=[9.333])
+    tool = [json.loads(m["content"]) for m in seen[-1] if m.get("role") == "tool"]
+    h, spot = tool[0], tool[3]
+    assert h["stuck"]["spot"] == "Bar 7, beat 2" and "recurring_mistake" in h["stuck"]["reason"]
+    assert "spot" in h["stuck"]["drills"] and "interval" in h["stuck"]["tip_kinds"]
+    assert spot["note"] == "G5" and spot["bar_notes"]["verified"] is False
+    row = memory.read_progress("sim", PIECE.name)["history"][-1]
+    assert row["tip_kind"] == "note_names" and row["stuck_spot"]["where"] == "Bar 7, beat 2"
+    assert any(m["pitch"] == 79 and abs(m["time"] - 9.333) < 0.05 for m in row["mistakes"])
+
+
+def test_drill_then_pass_resumes_the_passage(tmp_path, monkeypatch):
+    seed("recurring_mistake")
+    res, _ = turn(monkeypatch, [[("transcribe_recording", {})], [("compare_to_assignment", {})],
+                                drill_finish("spot", drill_at_mistake_id=0)], B78, 80, tmp_path, wrong_at=[9.333])
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["assignment"]["drill"]["type"] == "spot" and abs(p["assignment"]["drill"]["at"] - 9.333) < 0.05
+    assert p["drill_return"] == B78 and res["tip_kind"] == "interval"
+    d1 = p["assignment"]
+    # the spot drill fails: switch to pause_before at the same spot (no mistake id needed), drill_return kept
+    res, _ = turn(monkeypatch, [[("transcribe_recording", {})], drill_finish("pause_before", tip="counting")],
+                  d1, 50, tmp_path)
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["assignment"]["drill"] == {"type": "pause_before", "at": d1["drill"]["at"]} and p["drill_return"] == B78
+    res, _ = turn(monkeypatch, [[("transcribe_recording", {})],
+                                [("finish_turn", {"tip_kind": "note_names", "decision": "resume", "feedback": "f",
+                                                  "next_scope": "3", "next_level": "full", "reason": "r"})]],
+                  p["assignment"], 100, tmp_path)
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["assignment"] == B78 and "drill_return" not in p
+    from tutor import mastery
+    assert not mastery.mastery(p["history"], PIECE)[3]["mastered"]   # passing drills didn't master bars 7-8
+
+
+def test_back_chain_steps_keep_the_return_point(tmp_path, monkeypatch):
+    seed("stuck_on_chunk_3")
+    turn(monkeypatch, [[("transcribe_recording", {})], drill_finish("back_chain", drill_notes=4)], B78, 80, tmp_path)
+    for k in (8, 0):
+        a = memory.read_progress("sim", PIECE.name)["assignment"]
+        turn(monkeypatch, [[("transcribe_recording", {})], drill_finish("back_chain", drill_notes=k)], a, 100, tmp_path)
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["assignment"]["drill"] == {"type": "back_chain", "notes": 0} and p["drill_return"] == B78
+    assert len(T.assignment_target(PIECE, p["assignment"]).notes) == 7
+
+
+def test_drill_inside_a_refresher_returns_twice(tmp_path, monkeypatch):
+    seed("all_chunks_mastered")
+    turn(monkeypatch, [[("transcribe_recording", {})], [("compare_to_assignment", {})], finish("refresher", 3, "full")],
+         WHOLE, 60, tmp_path)
+    turn(monkeypatch, [[("transcribe_recording", {})], drill_finish("dotted")], B78, 60, tmp_path)
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["return_to"] == WHOLE and p["drill_return"] == B78
+    turn(monkeypatch, [[("transcribe_recording", {})],
+                       [("finish_turn", {"tip_kind": "note_names", "decision": "resume", "feedback": "f",
+                                         "next_scope": "3", "next_level": "full", "reason": "r"})]],
+         p["assignment"], 100, tmp_path)
+    turn(monkeypatch, [[("transcribe_recording", {})], finish("next_chunk", "whole", "full")], B78, 100, tmp_path)
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["assignment"] == WHOLE and "return_to" not in p and "drill_return" not in p
+
+
+def test_drill_and_tip_validation(tmp_path, monkeypatch):
+    seed("stuck_on_chunk_3")
+    res, _ = turn(monkeypatch, [
+        [("transcribe_recording", {})],
+        [("finish_turn", {"decision": "repeat", "feedback": "f", "next_scope": "3", "next_level": "full",
+                          "reason": "r"})],                                              # no tip_kind
+        [("finish_turn", {"tip_kind": "note_names", "decision": "resume", "feedback": "f", "next_scope": "3",
+                          "next_level": "full", "reason": "r"})],                        # no drill to resume
+        drill_finish("spot"),                                                            # stuck_on_chunk_3 has no spot
+        drill_finish("juggle"),
+        drill_finish("dotted")], B78, 80, tmp_path)
+    errs = [t.get("error", "") for t in res["trace"]]
+    assert "tip_kind is required" in errs[1] and "no drill is in progress" in errs[2]
+    assert "needs drill_at_mistake_id" in errs[3] and "drill type" in errs[4]
+    assert res["next_assignment"] == dict(B78, drill={"type": "dotted"})

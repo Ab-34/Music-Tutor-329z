@@ -142,7 +142,7 @@ def test_tutor_page_sends_a_take_and_shows_the_next_assignment(tmp_path, monkeyp
     from tutor.tools import memory
     monkeypatch.setattr(memory, "ROOT", tmp_path / "memory")
     steps = [[("transcribe_recording", {})], [("compare_to_assignment", {})], [("score_performance", {})],
-             [("finish_turn", {"decision": "beginner_lesson", "feedback": "Start with bars 1-2.",
+             [("finish_turn", {"tip_kind": "note_names", "decision": "beginner_lesson", "feedback": "Start with bars 1-2.",
                                "next_scope": "0", "next_level": "beginner", "reason": "far off"})]]
     calls = {"n": 0}
 

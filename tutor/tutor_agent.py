@@ -35,7 +35,14 @@ LEVEL_TEXT = {
     "full": "full version: all the notes at full tempo (90 bpm)",
 }
 DECISIONS = ["polish", "easier_version", "beginner_lesson", "refresher", "repeat", "easier", "harder", "next_chunk",
-             "piece_learned"]
+             "drill", "resume", "piece_learned"]
+DRILL_ARGS = {
+    "drill_type": {"type": "string", "enum": list(drills.DRILLS)},
+    "drill_at_mistake_id": {"type": "integer", "description": "spot / pause_before: the trouble note, as a mistake id "
+                                                              "from compare_to_assignment (or leave out to keep the "
+                                                              "current drill's spot)"},
+    "drill_notes": {"type": "integer", "description": "back_chain: how many notes from the end (4, 8, or 0 = all)"},
+}
 FIRST_ASSIGNMENT = {"scope": "whole", "level": "full"}
 TRANSCRIPTS = Path(__file__).resolve().parent.parent / "runs" / "tutor_sessions"
 
@@ -138,7 +145,12 @@ scold slow playing
 TOOLS = [
     ("get_assignment", "What the learner was asked to play: scope, level, tempo, notes.", {}),
     ("get_learner_history", "Memory of this learner on this piece: mastery per chunk, a summary of every attempt, the "
-                            "last 3 attempts, recurring mistakes, and any refresher in progress.", {}),
+                            "last 3 attempts, recurring mistakes, any refresher or drill in progress, and whether "
+                            "they're stuck (with the trouble spot, what was tried there, and what wasn't).", {}),
+    ("get_spot_notes", "Facts about a trouble spot for a technique tip: the notes around it, intervals, the figure's "
+                       "shape (turns, steps, leaps), fast run or grace note, and the bar's remark and fingering "
+                       "(fingering may be unverified). Give a mistake id, or a bar and beat.",
+     {"mistake_id": {"type": "integer"}, "bar": {"type": "integer"}, "beat": {"type": "integer"}}),
     ("transcribe_recording", "Transcribe the recording into notes. MIDI recordings are read exactly.",
      {"onset_threshold": {"type": "number", "description": "0-1, lower = more notes (default 0.5)"},
       "frame_threshold": {"type": "number", "description": "0-1 (default 0.3)"}}),
@@ -149,19 +161,23 @@ TOOLS = [
     ("score_performance", "Rubric score (0-100, parts, band) for the mistakes you believe are real. Give their ids "
                           "from compare_to_assignment; leave out to score all candidates.",
      {"mistake_ids": {"type": "array", "items": {"type": "integer"}}}),
-    ("preview_version", "Look at a version before assigning it: notes, tempo, difficulty.",
+    ("preview_version", "Look at a version (or a drill on it) before assigning it: notes, tempo, difficulty.",
      {"scope": {"type": "string", "description": "'whole' or a chunk number '0'-'3'"},
-      "level": {"type": "string", "enum": list(LEVELS)}}),
+      "level": {"type": "string", "enum": list(LEVELS)}, **DRILL_ARGS}),
     ("finish_turn", "Your decision, feedback for the learner, and the next assignment. Call exactly once, last.",
      {"decision": {"type": "string", "enum": DECISIONS},
       "feedback": {"type": "string"},
       "mistake_ids": {"type": "array", "items": {"type": "integer"}, "description": "the real mistakes"},
       "next_scope": {"type": "string", "description": "'whole' or a chunk number '0'-'3'"},
       "next_level": {"type": "string", "enum": list(LEVELS)},
+      "tip_kind": {"type": "string", "enum": drills.TIP_KINDS,
+                   "description": "how your feedback explains the fix: note_names (a plain correction), pattern, "
+                                  "interval, fingering, counting, listening, or body"},
+      **DRILL_ARGS,
       "reason": {"type": "string", "description": "one sentence: why this next step"}}),
 ]
 REQUIRED = {"preview_version": ["scope", "level"],
-            "finish_turn": ["decision", "feedback", "next_scope", "next_level", "reason"]}
+            "finish_turn": ["decision", "feedback", "next_scope", "next_level", "tip_kind", "reason"]}
 OAI_TOOLS = [{"type": "function", "function": {"name": n, "description": d, "parameters": {
     "type": "object", "properties": props, "required": REQUIRED.get(n, [])}}} for n, d, props in TOOLS]
 
@@ -207,6 +223,9 @@ class TutorSession:
         recurring = sorted(memory.read(self.learner, self.piece.name, root=self.memory_root),
                            key=lambda e: -e["count"])[:6]
         rt = self.progress.get("return_to")
+        dr = self.progress.get("drill_return")
+        st = self.stuck
+        tried = M.strategies_tried(hist, self.piece, st["spot"]) if st else []
         return {"attempts_so_far": len(hist),
                 "mastery": [{k: r[k] for k in ("chunk", "bars", "best_level_passed", "mastered", "relearn_count")}
                             for r in self._mastery()],
@@ -215,7 +234,38 @@ class TutorSession:
                 "recurring_mistakes": [{"type": e["type"], "note": pitch_name(e["pitch"]) if e.get("pitch") else None,
                                         "where": e.get("note", ""), "times": e["count"]} for e in recurring],
                 "pending_refresher": None if rt is None else {
-                    "return_to": rt, "description": describe_assignment(self.piece, rt)}}
+                    "return_to": rt, "description": describe_assignment(self.piece, rt)},
+                "pending_drill": None if dr is None else {
+                    "return_to": dr, "description": describe_assignment(self.piece, dr),
+                    "drill_attempts_so_far": sum(1 for _ in self._drill_run())},
+                "stuck": st and {"reason": st["reason"], "spot": st["spot"]["where"],
+                                 "spot_note": pitch_name(st["spot"]["pitch"]) if st["spot"].get("pitch") else None,
+                                 "failed_attempts_in_a_row": st["attempts"],
+                                 "strategies_tried": tried, **M.untried(tried)}}
+
+    @property
+    def stuck(self):
+        return M.stuck(self.progress.get("history", []), self.piece)
+
+    def _drill_run(self):
+        for h in reversed(self.progress.get("history", [])):
+            if not h["assignment"].get("drill"):
+                return
+            yield h
+
+    def get_spot_notes(self, mistake_id=None, bar=None, beat=None):
+        from tutor.knowledge import spot_notes
+        if mistake_id is not None:
+            c = next((c for c in self.candidates if c["id"] == mistake_id), None)
+            if c is None:
+                raise ValueError("unknown mistake id; call compare_to_assignment first")
+            at = self.tgt.to_piece_time(float(c["time"]))
+        elif bar is not None:
+            p = self.piece
+            at = 0.0 if bar == 0 else (p.pickup_beats + (bar - 1) * p.beats_per_bar + ((beat or 1) - 1)) * p.sec_per_beat
+        else:
+            raise ValueError("give a mistake_id, or a bar and beat")
+        return spot_notes(self.piece, at)
 
     def transcribe_recording(self, onset_threshold=0.5, frame_threshold=0.3):
         self.perf = transcribe(self.recording, backend="basic_pitch" if self.is_audio else "oracle",
@@ -264,18 +314,52 @@ class TutorSession:
         self.rubric = rubric.score(t.notes, self._pick(mistake_ids), self.perf, t.bar_beat)
         return self.rubric.to_dict()
 
-    def preview_version(self, scope, level):
+    def _drill(self, drill_type, drill_at_mistake_id=None, drill_notes=None) -> dict:
+        d = {"type": drill_type}
+        if drill_type in drills.NEEDS_AT:
+            if drill_at_mistake_id is not None:
+                c = next((c for c in self.candidates if c["id"] == drill_at_mistake_id), None)
+                if c is None:
+                    raise ValueError("unknown drill_at_mistake_id; use an id from compare_to_assignment")
+                d["at"] = round(self.tgt.to_piece_time(float(c["time"])), 3)
+            elif (self.assignment.get("drill") or {}).get("at") is not None:
+                d["at"] = self.assignment["drill"]["at"]
+            elif self.stuck and self.stuck["spot"].get("time") is not None:
+                d["at"] = self.stuck["spot"]["time"]
+            else:
+                raise ValueError(f"a {drill_type} drill needs drill_at_mistake_id")
+        if drill_type == "back_chain":
+            d["notes"] = int(drill_notes or 0)
+        return d
+
+    def preview_version(self, scope, level, drill_type=None, drill_at_mistake_id=None, drill_notes=None):
         a = {"scope": _scope(scope), "level": level}
+        if drill_type:
+            a["drill"] = self._drill(drill_type, drill_at_mistake_id, drill_notes)
         t = assignment_target(self.piece, a)
         return {"description": describe_assignment(self.piece, a), "n_notes": len(t.notes),
                 "bpm": round(self.piece.bpm / t.factor), "notes_per_sec": difficulty(t.notes)["notes_per_sec"],
                 "notes": notes_to_text(t.notes)}
 
-    def finish_turn(self, decision, feedback, next_scope, next_level, reason, mistake_ids=None):
+    def finish_turn(self, decision, feedback, next_scope, next_level, reason, mistake_ids=None, tip_kind=None,
+                    drill_type=None, drill_at_mistake_id=None, drill_notes=None):
         if decision not in DECISIONS:
             raise ValueError(f"decision must be one of {DECISIONS}")
+        if tip_kind not in drills.TIP_KINDS:
+            raise ValueError(f"tip_kind is required: one of {drills.TIP_KINDS}")
         nxt = {"scope": _scope(next_scope), "level": next_level}
+        if decision == "drill":
+            if not drill_type:
+                raise ValueError("a drill decision needs drill_type")
+            nxt["drill"] = self._drill(drill_type, drill_at_mistake_id, drill_notes)
         assignment_target(self.piece, nxt)  # validates
+        if decision == "resume":
+            dr = self.progress.get("drill_return")
+            if dr is None:
+                raise ValueError("resume returns from a drill, but no drill is in progress")
+            if nxt != dr:
+                raise ValueError(f"resume must assign the passage the drill came from: scope {dr['scope']}, "
+                                 f"level {dr['level']}")
         if decision == "refresher":
             if nxt["scope"] == "whole" or nxt["level"] != "full" or not self._mastery()[nxt["scope"]]["mastered"]:
                 raise ValueError("a refresher assigns one mastered chunk at full level; see the mastery table")
@@ -284,7 +368,7 @@ class TutorSession:
             t = self.tgt
             self.rubric = rubric.score(t.notes, mistakes, self.perf, t.bar_beat)
         self.result = {"decision": decision, "feedback": feedback, "reason": reason, "mistakes": mistakes,
-                       "next_assignment": nxt}
+                       "next_assignment": nxt, "tip_kind": tip_kind}
         return {"ok": True}
 
     def _need_perf(self):
@@ -334,16 +418,25 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
             t = s.tgt
             memory.write(learner, piece.name, [dict(m, time=round(t.to_piece_time(float(m["time"])), 3))
                                                for m in mistakes], root=memory_root)
+        stuck_now = s.stuck
+        t_cur = s.tgt
         progress.setdefault("history", []).append({
             "assignment": assignment, "score": out["rubric"]["total"] if out["rubric"] else None,
             "band": out["rubric"]["band"] if out["rubric"] else None, "decision": s.result["decision"],
             "feedback": s.result["feedback"], "reason": s.result["reason"],
-            "next_assignment": s.result["next_assignment"], "recording": str(recording)})
+            "next_assignment": s.result["next_assignment"], "recording": str(recording),
+            "tip_kind": s.result["tip_kind"], "stuck_spot": stuck_now["spot"] if stuck_now else None,
+            "mistakes": [{"type": m["type"], "time": round(t_cur.to_piece_time(float(m["time"])), 3),
+                          "pitch": m.get("pitch")} for m in s.result["mistakes"]]})
         progress["assignment"] = s.result["next_assignment"]
         if s.result["decision"] == "refresher" and progress.get("return_to") is None:
             progress["return_to"] = assignment            # come back here once the refresher is done
         elif progress.get("return_to") == s.result["next_assignment"]:
             progress.pop("return_to")                     # back where the refresher started
+        if s.result["decision"] == "drill" and progress.get("drill_return") is None:
+            progress["drill_return"] = M.passage(assignment)   # the passage they were stuck on
+        elif progress.get("drill_return") == s.result["next_assignment"]:
+            progress.pop("drill_return")                  # back to the passage
         memory.write_progress(learner, piece.name, progress, root=memory_root)
     if save:
         out["transcript"] = str(save_transcript(learner, {
