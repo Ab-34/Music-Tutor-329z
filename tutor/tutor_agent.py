@@ -104,7 +104,7 @@ How to work:
    that chunk is mastered). Decide which ones are real.
 4. score_performance with the mistakes you believe. The rubric gives 0-100 and a band:
    polish >= {rubric.POLISH_AT}, simplify {rubric.CHUNK_BELOW}-{rubric.POLISH_AT - 1}, chunk < {rubric.CHUNK_BELOW}.
-5. Decide, then call finish_turn exactly once.
+5. Decide, then call finish_turn exactly once, with tip_kind.
 
 Assignments: scope is "whole" (the whole excerpt) or a chunk number 0-3 (2-bar chunks), and the level is one of:
   beginner = fewer notes (quick runs thinned to their main notes, no grace notes), slowly at 60 bpm
@@ -136,6 +136,26 @@ Guidance (use judgement; say why when you deviate):
     whole excerpt at full level.
   - not yet: "repeat". If stuck below {rubric.CHUNK_BELOW} twice at this level: "easier".
 - Whole excerpt at a lower level: pass -> one level up; far off -> beginner_lesson as above.
+- Stuck learner (the history's "stuck" is set: failing the same assignment again, or the same wrong note coming
+  back). Don't send another plain "repeat" with the same kind of correction. Bring something new, and say in the
+  feedback what is different this time ("Let's try it another way: ..."):
+  - a drill (decision "drill"), choosing from the stuck block's untried drills, or one in worked_before;
+  - and/or a tip of a kind you haven't used at this spot (tip_kinds in the stuck block). Call get_spot_notes first
+    for a pattern, interval or fingering tip. Fingering marked unverified is only "one common fingering is ...",
+    never stated as fact.
+  Never pick a drill that was tried at this spot and didn't work.
+  Which drill fits:
+    a wrong note at one spot -> "spot" (that note and its neighbours), or "pause_before" if it comes after a leap
+    uneven or dropped notes in a fast run -> "dotted" or "reverse_dotted"
+    starts fine but falls apart later in the passage -> "back_chain" (drill_notes 4, then 8, then 0 = all)
+    wrong pitches all over, or doesn't know how it goes -> "listen_first"
+  For spot and pause_before, give drill_at_mistake_id (the trouble note's id from compare_to_assignment).
+  A drill keeps the passage's scope; its level sets the tempo (dotted is always slow).
+- Inside a drill (pending_drill in the history):
+  - pass: the next back_chain step, or decision "resume" with the passage in pending_drill.return_to.
+  - not yet: "repeat" once, then a different drill or a lower level. After 3 drill attempts without a pass,
+    "resume" anyway, with a new kind of tip.
+- tip_kind in finish_turn says how your feedback explains the fix. When nobody is stuck it is usually note_names.
 - Look at the history. If the same mistake keeps coming back, say so and focus on it.
 Feedback goes to the learner: 2-4 short sentences, warm and concrete, naming the bar, beat and notes. Refer to a
 chunk by its bars ("bars 3-4"), never by its number. Being slower than the target is fine while learning, so don't
