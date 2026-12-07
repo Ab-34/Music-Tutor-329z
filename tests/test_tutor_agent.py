@@ -135,3 +135,79 @@ def test_memory_root_keeps_learners_in_separate_folders(tmp_path, monkeypatch):
     assert T.current_assignment("sim", PIECE) == T.FIRST_ASSIGNMENT                    # default store untouched
     assert memory.read("sim", PIECE.name, root=a) and not memory.read("sim", PIECE.name)
     assert T.load_transcripts("sim", a / "sessions")                                   # transcripts in the root
+
+
+# ---- mastery memory ------------------------------------------------------------
+import eval.scenarios.presets as presets  # noqa: E402
+from eval.scenarios.synth_take import make_take  # noqa: E402
+
+WHOLE = {"scope": "whole", "level": "full"}
+
+
+def seed(name):
+    presets.build(name, memory.ROOT)   # the autouse fixture points ROOT at a temp folder
+
+
+def finish(decision, scope, level):
+    return [("finish_turn", {"decision": decision, "feedback": "f", "next_scope": str(scope),
+                             "next_level": level, "reason": "r"})]
+
+
+def test_history_shows_mastery_summary_and_pending_refresher(monkeypatch):
+    presets.build("chinmay_before_attempt_16", memory.ROOT)
+    s = T.TutorSession("sim", "x.mid", PIECE, WHOLE, memory.read_progress("sim", PIECE.name))
+    h = s.get_learner_history()
+    assert [r["mastered"] for r in h["mastery"]] == [True, False, True, True]
+    assert h["attempts_so_far"] == 15 and len(h["last_attempts"]) == 3 and h["pending_refresher"] is None
+    assert any("attempts 12–15" in line for line in h["history_summary"])
+
+
+def test_candidates_are_tagged_with_their_chunk(tmp_path):
+    seed("all_chunks_mastered")
+    path, _ = make_take(PIECE, WHOLE, 60, [3], 0, tmp_path)
+    s = T.TutorSession("sim", str(path), PIECE, WHOLE, memory.read_progress("sim", PIECE.name))
+    s.transcribe_recording()
+    out = s.compare_to_assignment()
+    assert out["candidates"] and all(c["chunk"] == 3 and c["in_mastered_chunk"] for c in out["candidates"])
+    by = {r["chunk"]: r["candidates"] for r in out["mistakes_by_chunk"]}
+    assert by[3] == len(out["candidates"]) and by[0] == 0
+
+
+def test_refresher_then_pass_returns_to_the_whole_excerpt(tmp_path, monkeypatch):
+    seed("all_chunks_mastered")
+    chat, _ = scripted([[("transcribe_recording", {})], [("compare_to_assignment", {})], finish("refresher", 3, "full")])
+    monkeypatch.setattr(llm, "chat", chat)
+    T.run_tutor_turn("sim", str(make_take(PIECE, WHOLE, 60, [3], 0, tmp_path)[0]), PIECE)
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["assignment"] == {"scope": 3, "level": "full"} and p["return_to"] == WHOLE
+
+    chat, seen = scripted([[("get_learner_history", {})], [("transcribe_recording", {})], finish("next_chunk", "whole", "full")])
+    monkeypatch.setattr(llm, "chat", chat)
+    T.run_tutor_turn("sim", str(make_take(PIECE, {"scope": 3, "level": "full"}, 100, None, 0, tmp_path)[0]), PIECE)
+    hist = json.loads(next(m["content"] for m in seen[1] if m.get("role") == "tool"))
+    assert hist["pending_refresher"]["return_to"] == WHOLE            # the agent saw the refresher in progress
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["assignment"] == WHOLE and "return_to" not in p
+
+
+def test_failed_refresher_keeps_the_return_point(tmp_path, monkeypatch):
+    seed("all_chunks_mastered")
+    chat, _ = scripted([[("transcribe_recording", {})], finish("refresher", 3, "full")])
+    monkeypatch.setattr(llm, "chat", chat)
+    T.run_tutor_turn("sim", str(make_take(PIECE, WHOLE, 60, [3], 0, tmp_path)[0]), PIECE)
+    chat, _ = scripted([[("transcribe_recording", {})], finish("easier", 3, "intermediate")])
+    monkeypatch.setattr(llm, "chat", chat)
+    T.run_tutor_turn("sim", str(make_take(PIECE, {"scope": 3, "level": "full"}, 35, None, 0, tmp_path)[0]), PIECE)
+    p = memory.read_progress("sim", PIECE.name)
+    assert p["assignment"] == {"scope": 3, "level": "intermediate"} and p["return_to"] == WHOLE
+
+
+def test_refresher_must_be_a_mastered_chunk_at_full_level(tmp_path, monkeypatch):
+    seed("stuck_on_chunk_3")       # chunks 0-2 mastered, 3 not
+    chat, _ = scripted([[("transcribe_recording", {})], finish("refresher", 3, "full"), finish("refresher", 1, "beginner"),
+                        finish("refresher", 1, "full")])
+    monkeypatch.setattr(llm, "chat", chat)
+    res = T.run_tutor_turn("sim", str(make_take(PIECE, {"scope": 3, "level": "full"}, 60, None, 0, tmp_path)[0]), PIECE)
+    assert [t["ok"] for t in res["trace"]] == [True, False, False, True]
+    assert "mastered chunk at full level" in res["trace"][1]["error"]
+    assert res["next_assignment"] == {"scope": 1, "level": "full"}

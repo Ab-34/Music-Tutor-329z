@@ -16,6 +16,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tutor import mastery as M
 from tutor import rubric
 from tutor.agent import tool_loop
 from tutor.lesson import RUNGS, Chunk, Piece, Target, chunks, describe_error, rondo_piece, target
@@ -32,7 +33,7 @@ LEVEL_TEXT = {
     "intermediate": "intermediate version: all the notes, slowly (60 bpm)",
     "full": "full version: all the notes at full tempo (90 bpm)",
 }
-DECISIONS = ["polish", "easier_version", "beginner_lesson", "repeat", "easier", "harder", "next_chunk",
+DECISIONS = ["polish", "easier_version", "beginner_lesson", "refresher", "repeat", "easier", "harder", "next_chunk",
              "piece_learned"]
 FIRST_ASSIGNMENT = {"scope": "whole", "level": "full"}
 TRANSCRIPTS = Path(__file__).resolve().parent.parent / "runs" / "tutor_sessions"
@@ -81,11 +82,14 @@ right hand only, one note at a time. They have an assignment (a passage at a lev
 their recording. Decide what they do next, the way a good teacher would.
 
 How to work:
-1. get_assignment and get_learner_history: what they were asked to play and how earlier attempts went.
+1. get_assignment and get_learner_history: what they were asked to play and how earlier attempts went. The history
+   has a mastery table (a chunk is mastered once passed at full level), a summary of every attempt so far, and any
+   refresher in progress.
 2. transcribe_recording. For audio, run self_check. Automatic transcription misses very short grace notes, and it can
    add spurious notes at the very start or end, or one octave up or down. Don't blame the learner for those.
    A MIDI recording is exact.
-3. compare_to_assignment for the candidate mistakes (located by bar and beat). Decide which ones are real.
+3. compare_to_assignment for the candidate mistakes (located by bar and beat, tagged with their chunk and whether
+   that chunk is mastered). Decide which ones are real.
 4. score_performance with the mistakes you believe. The rubric gives 0-100 and a band:
    polish >= {rubric.POLISH_AT}, simplify {rubric.CHUNK_BELOW}-{rubric.POLISH_AT - 1}, chunk < {rubric.CHUNK_BELOW}.
 5. Decide, then call finish_turn exactly once.
@@ -97,16 +101,29 @@ Assignments: scope is "whole" (the whole excerpt) or a chunk number 0-3 (2-bar c
 before you assign it.
 
 Guidance (use judgement; say why when you deviate):
+- Use the memory. Never send the learner back through a lesson they already finished: a mastered chunk is not
+  relearned from beginner level just because it slipped once.
 - Whole excerpt at full level:
   - polish band: decision "polish". Give precise feedback on each mistake and keep the same assignment.
     If the score is 100 or close, use "piece_learned".
-  - simplify band: decision "easier_version". Assign the whole excerpt at intermediate or beginner level.
-  - chunk band: decision "beginner_lesson". Assign chunk 0 at beginner level.
+  - Otherwise, look at where the real mistakes are (each one's chunk, and the mastery table):
+    - Mostly in mastered chunks: decision "refresher". Assign the mastered chunk with the most mistakes at full
+      level. Tell the learner they learned it before and this is a quick refresher.
+    - Mostly in chunks not yet mastered, simplify band: "easier_version" (whole excerpt at intermediate or beginner).
+    - Mostly in chunks not yet mastered, chunk band: "beginner_lesson" at the first chunk that is not mastered, at
+      the level above its best passed level (beginner if it was never passed). Start at chunk 0 only when nothing
+      is mastered.
+- Refresher in progress (pending_refresher in the history):
+  - The refresher chunk passes (>= {rubric.POLISH_AT}): decision "next_chunk" and assign pending_refresher's
+    return_to (usually the whole excerpt at full level).
+  - It doesn't: "repeat" once; if it is far off (< {rubric.CHUNK_BELOW}) or still failing, "easier" (one level down)
+    and climb back up. Once that chunk passes at full level again, assign return_to.
 - Inside a chunk lesson:
-  - pass (>= {rubric.POLISH_AT}): "harder" (next level), or "next_chunk" at full level (next chunk, beginner level).
-    After the last chunk at full level, assign the whole excerpt at full level.
+  - pass (>= {rubric.POLISH_AT}): "harder" (next level), or "next_chunk" at full level. "next_chunk" goes to the next
+    chunk that is not mastered, at beginner level (skip mastered chunks). When every chunk is mastered, assign the
+    whole excerpt at full level.
   - not yet: "repeat". If stuck below {rubric.CHUNK_BELOW} twice at this level: "easier".
-- Whole excerpt at a lower level: pass -> one level up; far off -> beginner_lesson.
+- Whole excerpt at a lower level: pass -> one level up; far off -> beginner_lesson as above.
 - Look at the history. If the same mistake keeps coming back, say so and focus on it.
 Feedback goes to the learner: 2-4 short sentences, warm and concrete, naming the bar, beat and notes. Refer to a
 chunk by its bars ("bars 3-4"), never by its number. Being slower than the target is fine while learning, so don't
@@ -115,7 +132,8 @@ scold slow playing
 
 TOOLS = [
     ("get_assignment", "What the learner was asked to play: scope, level, tempo, notes.", {}),
-    ("get_learner_history", "Earlier attempts on this piece (assignment, score, decision) and recurring mistakes.", {}),
+    ("get_learner_history", "Memory of this learner on this piece: mastery per chunk, a summary of every attempt, the "
+                            "last 3 attempts, recurring mistakes, and any refresher in progress.", {}),
     ("transcribe_recording", "Transcribe the recording into notes. MIDI recordings are read exactly.",
      {"onset_threshold": {"type": "number", "description": "0-1, lower = more notes (default 0.5)"},
       "frame_threshold": {"type": "number", "description": "0-1 (default 0.3)"}}),
@@ -176,13 +194,23 @@ class TutorSession:
                 "bpm": round(self.piece.bpm / t.factor), "n_notes": len(t.notes),
                 "notes": notes_to_text(t.notes), "recording_kind": "audio" if self.is_audio else "MIDI (exact)"}
 
+    def _mastery(self) -> list[dict]:
+        return M.mastery(self.progress.get("history", []), self.piece)
+
     def get_learner_history(self):
-        hist = self.progress.get("history", [])[-8:]
-        recurring = sorted(memory.read(self.learner, self.piece.name, root=self.memory_root), key=lambda e: -e["count"])[:6]
-        return {"attempts_so_far": len(self.progress.get("history", [])),
-                "recent_attempts": [{k: h.get(k) for k in ("assignment", "score", "band", "decision")} for h in hist],
+        hist = self.progress.get("history", [])
+        recurring = sorted(memory.read(self.learner, self.piece.name, root=self.memory_root),
+                           key=lambda e: -e["count"])[:6]
+        rt = self.progress.get("return_to")
+        return {"attempts_so_far": len(hist),
+                "mastery": [{k: r[k] for k in ("chunk", "bars", "best_level_passed", "mastered", "relearn_count")}
+                            for r in self._mastery()],
+                "history_summary": M.summarize(hist, self.piece),
+                "last_attempts": [{k: h.get(k) for k in ("assignment", "score", "band", "decision")} for h in hist[-3:]],
                 "recurring_mistakes": [{"type": e["type"], "note": pitch_name(e["pitch"]) if e.get("pitch") else None,
-                                        "where": e.get("note", ""), "times": e["count"]} for e in recurring]}
+                                        "where": e.get("note", ""), "times": e["count"]} for e in recurring],
+                "pending_refresher": None if rt is None else {
+                    "return_to": rt, "description": describe_assignment(self.piece, rt)}}
 
     def transcribe_recording(self, onset_threshold=0.5, frame_threshold=0.3):
         self.perf = transcribe(self.recording, backend="basic_pitch" if self.is_audio else "oracle",
@@ -201,16 +229,24 @@ class TutorSession:
         t = self.tgt
         errs = find_errors(t.notes, self.perf, timing_tol=timing_tol_ms / 1000)
         grace = {round(n.onset, 3) for n in t.notes if n.offset - n.onset < 0.1}
-        self.candidates = [dict(e, id=i, description=describe_error(e, t.where),
-                                grace_note=e["type"] == "missed" and round(float(e["time"]), 3) in grace)
-                           for i, e in enumerate(errs)]
+        table = self._mastery()
+        self.candidates = []
+        for i, e in enumerate(errs):
+            c = M.chunk_of(self.piece, t.to_piece_time(float(e["time"])))
+            self.candidates.append(dict(e, id=i, description=describe_error(e, t.where),
+                                        grace_note=e["type"] == "missed" and round(float(e["time"]), 3) in grace,
+                                        chunk=c, in_mastered_chunk=table[c]["mastered"]))
         span = lambda ns: (max(n.onset for n in ns) - min(n.onset for n in ns)) if len(ns) > 1 else 0
         ratio = span(self.perf) / span(t.notes) if span(t.notes) and span(self.perf) else None
         tempo = None if ratio is None else ("about the right tempo" if abs(ratio - 1) < 0.07 else
                                             f"about {abs(ratio - 1):.0%} {'slower' if ratio > 1 else 'faster'} "
                                             "than the target tempo")
         return {"n_target_notes": len(t.notes), "n_played_notes": len(self.perf), "tempo": tempo,
-                "candidates": [{k: c[k] for k in ("id", "type", "description", "grace_note")} for c in self.candidates]}
+                "candidates": [{k: c[k] for k in ("id", "type", "description", "grace_note", "chunk",
+                                                  "in_mastered_chunk")} for c in self.candidates],
+                "mistakes_by_chunk": [{"chunk": r["chunk"], "bars": r["bars"], "mastered": r["mastered"],
+                                       "candidates": sum(c["chunk"] == r["chunk"] for c in self.candidates)}
+                                      for r in table if r["chunk"] in M.scope_chunks(self.piece, self.assignment["scope"])]}
 
     def _pick(self, ids):
         if ids is None:
@@ -235,6 +271,9 @@ class TutorSession:
             raise ValueError(f"decision must be one of {DECISIONS}")
         nxt = {"scope": _scope(next_scope), "level": next_level}
         assignment_target(self.piece, nxt)  # validates
+        if decision == "refresher":
+            if nxt["scope"] == "whole" or nxt["level"] != "full" or not self._mastery()[nxt["scope"]]["mastered"]:
+                raise ValueError("a refresher assigns one mastered chunk at full level; see the mastery table")
         mistakes = self._pick(mistake_ids) if self.candidates else []
         if self.rubric is None or mistake_ids is not None:
             t = self.tgt
@@ -296,6 +335,10 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
             "feedback": s.result["feedback"], "reason": s.result["reason"],
             "next_assignment": s.result["next_assignment"], "recording": str(recording)})
         progress["assignment"] = s.result["next_assignment"]
+        if s.result["decision"] == "refresher" and progress.get("return_to") is None:
+            progress["return_to"] = assignment            # come back here once the refresher is done
+        elif progress.get("return_to") == s.result["next_assignment"]:
+            progress.pop("return_to")                     # back where the refresher started
         memory.write_progress(learner, piece.name, progress, root=memory_root)
     if save:
         out["transcript"] = str(save_transcript(learner, {
