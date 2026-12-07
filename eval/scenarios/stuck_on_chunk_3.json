@@ -1,0 +1,9 @@
+{
+  "name": "stuck_on_chunk_3",
+  "description": "Bars 1-6 mastered; three attempts at bars 7-8 full stuck around 80. Does the tutor change approach or keep looping?",
+  "start": "stuck_on_chunk_3",
+  "depth": 3,
+  "max_nodes": 39,
+  "seed": 0,
+  "outcomes": {"pass": {"score": 100}, "stuck": {"score": 80}, "fail": {"score": 35}}
+}
