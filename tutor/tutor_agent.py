@@ -16,6 +16,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tutor import drills
 from tutor import mastery as M
 from tutor import rubric
 from tutor.agent import tool_loop
@@ -68,13 +69,17 @@ def scope_chunk(piece: Piece, scope) -> Chunk:
 def assignment_target(piece: Piece, a: dict) -> Target:
     if a["level"] not in LEVELS:
         raise ValueError(f"level must be one of {list(LEVELS)}")
-    return target(piece, scope_chunk(piece, a["scope"]), LEVELS[a["level"]])
+    t = target(piece, scope_chunk(piece, a["scope"]), LEVELS[a["level"]])
+    return drills.build(piece, t, a["drill"]) if a.get("drill") else t
 
 
 def describe_assignment(piece: Piece, a: dict) -> str:
     c = scope_chunk(piece, a["scope"])
     where = c.label if a["scope"] == "whole" else f"chunk {int(a['scope']) + 1} of {len(chunks(piece))} ({c.label})"
-    return f"{where}, {LEVEL_TEXT[a['level']]}"
+    text = f"{where}, {LEVEL_TEXT[a['level']]}"
+    if a.get("drill"):
+        return f"Drill: {drills.describe(piece, a['drill'], assignment_target(piece, a))}. From {text}"
+    return text
 
 
 SYSTEM = f"""You are a piano tutor. A self-taught learner is learning the opening of Mozart's Rondo alla Turca,

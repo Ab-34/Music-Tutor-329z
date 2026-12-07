@@ -110,13 +110,24 @@ class Target:
     notes: list[Note]       # rebased to 0, at the rung's tempo
     factor: float           # target time = (piece time - chunk.start) * factor
     piece: Piece
+    piece_times: list[float] | None = None   # drills: each note's piece time (the rhythm may not be a linear map)
 
     @property
     def rung_name(self) -> str:
         return RUNGS[self.rung][0]
 
     def to_piece_time(self, t: float) -> float:
-        return t / self.factor + self.chunk.start
+        if not self.piece_times:
+            return t / self.factor + self.chunk.start
+        xs, ys = [n.onset for n in self.notes], self.piece_times
+        if len(xs) == 1 or t <= xs[0]:
+            return ys[0]
+        if t >= xs[-1]:
+            return ys[-1]
+        i = next(k for k in range(1, len(xs)) if xs[k] >= t)
+        if xs[i] == xs[i - 1]:
+            return ys[i]
+        return ys[i - 1] + (t - xs[i - 1]) / (xs[i] - xs[i - 1]) * (ys[i] - ys[i - 1])
 
     def bar_beat(self, t: float) -> tuple[int, int]:
         return self.piece.bar_beat(self.to_piece_time(t))

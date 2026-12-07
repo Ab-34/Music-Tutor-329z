@@ -48,7 +48,7 @@ def mastery(history: list[dict], piece: Piece) -> list[dict]:
                 starting = prev is None or prev.get("scope") != a["scope"] or prev.get("level") == "full"
                 if r["mastered"] and level != "full" and starting:
                     r["relearn_count"] += 1
-            if _passed(h):
+            if _passed(h) and not a.get("drill"):   # passing a drill isn't passing the passage
                 r["passes"] += 1
                 if r["best_level_passed"] is None or LEVEL_ORDER.index(level) > LEVEL_ORDER.index(r["best_level_passed"]):
                     r["best_level_passed"] = level
@@ -78,7 +78,8 @@ def first_unmastered(table: list[dict]) -> int | None:
 
 def describe(piece: Piece, a: dict) -> str:
     where = "whole excerpt" if a["scope"] in (None, "whole") else chunks(piece)[int(a["scope"])].label.lower()
-    return f"{where}, {a['level']}"
+    drill = a.get("drill")
+    return f"{where}, {a['level']}" + (f", {drill['type']} drill" if drill else "")
 
 
 def summarize(history: list[dict], piece: Piece) -> list[str]:
