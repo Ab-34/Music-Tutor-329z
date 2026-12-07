@@ -226,7 +226,7 @@ New **Scenarios** page under the existing eval section in `gui/app.py`:
 ## Testing
 
 - `tests/test_mastery.py`:
-  - Chinmay's real history gives chunks 0–3 mastered.
+  - Chinmay's real history gives chunks 0, 2 and 3 mastered; bars 3–4 were passed only at beginner, because on attempt 6 the agent skipped from bars 3–4 beginner to bars 5–6.
   - `relearn_count` increments correctly.
   - A whole-excerpt pass masters everything.
   - `summarize` merges repeats.

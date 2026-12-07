@@ -48,7 +48,7 @@ any request.
    - It needs a mastery table, so write **`tutor/mastery.py` now**:
      - `chunk_of`, `mastery`, `locate`, `regressions` and `summarize`, as in spec A1, with tests
        (`tests/test_mastery.py`).
-     - Chinmay's history gives all 4 chunks mastered.
+     - Chinmay's history gives chunks 0, 2 and 3 mastered (bars 3–4 only at beginner).
      - `relearn_count` counts drops below full after mastery.
      - A whole-excerpt pass masters everything.
      - `summarize` merges repeated attempts.
@@ -113,7 +113,7 @@ any request.
 
 9. **History tool** (`tutor/tutor_agent.py`): `get_learner_history` returns `attempts_so_far`, `mastery`,
    `history_summary` (full history), `last_attempts` (3), `recurring_mistakes` and `pending_refresher`. Update the
-   tool description. Tests: the new fields on a seeded history, and Chinmay's state shows all chunks mastered.
+   tool description. Tests: the new fields on a seeded history, and Chinmay's state shows chunks 0, 2 and 3 mastered.
 10. **Chunk tags on mistakes:** `compare_to_assignment` adds `chunk` and `in_mastered_chunk` to each candidate, and a
     top-level `mistakes_by_chunk`. Test on a whole-excerpt take with mistakes only in bars 7–8.
 11. **Refresher decision and `return_to`:**
