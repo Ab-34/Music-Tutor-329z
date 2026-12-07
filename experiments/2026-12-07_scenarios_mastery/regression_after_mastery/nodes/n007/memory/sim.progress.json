@@ -1,0 +1,250 @@
+{
+  "Rondo alla Turca": {
+    "assignment": {
+      "scope": "whole",
+      "level": "full"
+    },
+    "history": [
+      {
+        "assignment": {
+          "scope": "whole",
+          "level": "full"
+        },
+        "score": 40,
+        "band": "chunk",
+        "decision": "beginner_lesson",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": "whole",
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": "whole",
+          "level": "full"
+        },
+        "score": 59,
+        "band": "simplify",
+        "decision": "refresher",
+        "feedback": "Bars 1\u20136 were clean and your tempo was right on. The slips were all in the last two bars, which you learned before, so this is a quick refresher. The A5 at the start of the first of those bars was missing. Later in that bar, the F#5 on beat 2 came out as G#5. In the final bar, the E5 on beat 1 was skipped. Play those two bars again at full tempo and watch for those three notes.",
+        "reason": "All real mistakes are in the mastered bars 7\u20138 chunk, so a full-level refresher there comes before returning to the whole excerpt.",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "runs/scenarios/regression_after_mastery/20261207-210711-mastery/takes/take_2b4b688f3dd6.mid"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "Bars 7\u20138 were clean: every note was right (B5 A5 G5 F#5 E5, then E5 F5) and the timing was steady at full tempo. The refresher worked, so the earlier slips on A5, F#5 and E5 in this passage look fixed. Now go back to the whole excerpt at full tempo and keep that same care through the ending.",
+        "reason": "The refresher chunk passed at full level, so return to the whole excerpt at full level.",
+        "next_assignment": {
+          "scope": "whole",
+          "level": "full"
+        },
+        "recording": "runs/scenarios/regression_after_mastery/20261207-210711-mastery/takes/take_27b9d2551c61.mid"
+      }
+    ]
+  }
+}

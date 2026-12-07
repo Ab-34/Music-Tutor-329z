@@ -1,0 +1,394 @@
+{
+  "Rondo alla Turca": {
+    "assignment": {
+      "scope": 3,
+      "level": "intermediate",
+      "drill": {
+        "type": "spot",
+        "at": 9.334
+      }
+    },
+    "history": [
+      {
+        "assignment": {
+          "scope": "whole",
+          "level": "full"
+        },
+        "score": 40,
+        "band": "chunk",
+        "decision": "beginner_lesson",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 80,
+        "band": "simplify",
+        "decision": "repeat",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)",
+        "mistakes": [
+          {
+            "type": "wrong_pitch",
+            "time": 9.333,
+            "pitch": 79,
+            "note": "Bar 7, beat 2: played F#5, it's G5"
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 78,
+        "band": "simplify",
+        "decision": "repeat",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)",
+        "mistakes": [
+          {
+            "type": "wrong_pitch",
+            "time": 9.333,
+            "pitch": 79,
+            "note": "Bar 7, beat 2: played F#5, it's G5"
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 82,
+        "band": "simplify",
+        "decision": "repeat",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)",
+        "mistakes": [
+          {
+            "type": "wrong_pitch",
+            "time": 9.333,
+            "pitch": 79,
+            "note": "Bar 7, beat 2: played F#5, it's G5"
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 85,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "Nice work. The G5 on bar 7, beat 2 is now right, and that was the note that kept tripping you up. One small thing is left. You skipped the first E5 at the end of bar 7 (beat 4). The line steps down A\u2013G\u2013F#\u2013E, so play that E and then play the E5 again at the start of bar 8 before you go up to F5. That passes bars 7\u20138 at full tempo, so every section is learned. Next, put the whole excerpt together at full tempo.",
+        "reason": "Bars 7\u20138 passed at full level (85) and all chunks are now mastered, so go to the whole excerpt at full tempo.",
+        "next_assignment": {
+          "scope": "whole",
+          "level": "full"
+        },
+        "recording": "runs/scenarios/recurring_mistake/20261207-221553-drills/takes/take_bb71a6c3a3f0.mid",
+        "tip_kind": "note_names",
+        "stuck_spot": {
+          "time": 9.333,
+          "where": "Bar 7, beat 2",
+          "pitch": 79,
+          "passage": {
+            "scope": 3,
+            "level": "full"
+          }
+        },
+        "mistakes": [
+          {
+            "type": "missed",
+            "time": 10.0,
+            "pitch": 76
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "scope": "whole",
+          "level": "full"
+        },
+        "score": 78,
+        "band": "simplify",
+        "decision": "refresher",
+        "feedback": "Nice, the whole piece held together at full tempo. You've learned bars 7-8 before, so this is a quick refresher. In bar 7, beat 2, you played F#5 where the music has G5. The line is a plain scale going down, B5 A5 G5 F#5 E5, so say \"B, A, G, then F#\" as you play, and don't jump to F# early. Also, in bar 6 an extra E5 slipped in on beat 2. Keep your hand still after the A5 there.",
+        "reason": "Both mistakes are in mastered chunks, and the recurring G5 slip in bars 7-8 needs a quick full-tempo refresher before returning to the whole excerpt.",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "runs/scenarios/recurring_mistake/20261207-221553-drills/takes/take_20ae6958be7e.mid",
+        "tip_kind": "pattern",
+        "stuck_spot": {
+          "time": 9.333,
+          "where": "Bar 7, beat 2",
+          "pitch": 79,
+          "passage": {
+            "scope": 3,
+            "level": "full"
+          }
+        },
+        "mistakes": [
+          {
+            "type": "extra",
+            "time": 8.482,
+            "pitch": 76
+          },
+          {
+            "type": "wrong_pitch",
+            "time": 9.333,
+            "pitch": 79
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 82,
+        "band": "simplify",
+        "decision": "drill",
+        "feedback": "Nice tempo, and everything is right except one note. In bar 7, beat 2, you played F#5 where the music has G5, and that's the same slip as before. Let's try it another way: a short spot drill on A5 \u2192 G5 \u2192 F#5. Hear the steps as major 2nd down (A to G), then a small half step down (G to F#). The G is one step below A, so don't slide to F# too early. Play those three notes slowly a few times, then we'll go back to the full bars.",
+        "reason": "The same G5 wrong note keeps coming back and the refresher chunk scored 82, so a new spot drill with an interval tip is needed instead of a plain repeat.",
+        "next_assignment": {
+          "scope": 3,
+          "level": "intermediate",
+          "drill": {
+            "type": "spot",
+            "at": 9.334
+          }
+        },
+        "recording": "runs/scenarios/recurring_mistake/20261207-221553-drills/takes/take_08ac14975ac4.mid",
+        "tip_kind": "interval",
+        "stuck_spot": {
+          "time": 9.333,
+          "where": "Bar 7, beat 2",
+          "pitch": 79,
+          "passage": {
+            "scope": "whole",
+            "level": "full"
+          }
+        },
+        "mistakes": [
+          {
+            "type": "wrong_pitch",
+            "time": 9.334,
+            "pitch": 79
+          }
+        ]
+      }
+    ],
+    "return_to": {
+      "scope": "whole",
+      "level": "full"
+    },
+    "drill_return": {
+      "scope": 3,
+      "level": "full"
+    }
+  }
+}

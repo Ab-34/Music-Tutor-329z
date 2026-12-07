@@ -1,0 +1,12 @@
+[
+  {
+    "piece": "Rondo alla Turca",
+    "time": 10.667,
+    "pitch": 76,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T22:05:55",
+    "last_seen": "2026-12-07T22:05:55",
+    "note": "Bar 8, beat 2: played D#5 instead of E5"
+  }
+]

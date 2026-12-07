@@ -1,0 +1,13 @@
+{
+  "name": "recurring_mistake",
+  "description": "Bars 1-6 mastered; three attempts at bars 7-8 full (80, 78, 82), each playing the G5 at bar 7, beat 2 as F#5. 'stuck' repeats that same mistake. Does the tutor try something new?",
+  "start": "recurring_mistake",
+  "depth": 3,
+  "max_nodes": 39,
+  "seed": 0,
+  "outcomes": {
+    "stuck": {"score": 80, "wrong_at": [9.333]},
+    "improves": {"score": 88},
+    "worse": {"score": 60, "wrong_at": [9.333]}
+  }
+}

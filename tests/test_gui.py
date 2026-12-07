@@ -1,5 +1,6 @@
 """Offline tests for the GUI helpers and smoke tests for every page (no network)."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -87,7 +88,8 @@ def test_estimate_cost_averages_past_cases(tmp_path):
 # ---- page smoke tests -------------------------------------------------------
 
 @pytest.mark.parametrize("page", ["gui/app.py", "gui/views/tutor.py", "gui/views/assess.py",
-                                  "gui/views/eval.py", "gui/views/spending.py"])
+                                  "gui/views/eval.py", "gui/views/spending.py",
+                                  "gui/views/scenarios.py"])
 def test_page_loads(page):
     at = AppTest.from_file(str(sources.ROOT / page), default_timeout=30).run()
     assert not at.exception, at.exception
@@ -140,7 +142,7 @@ def test_tutor_page_sends_a_take_and_shows_the_next_assignment(tmp_path, monkeyp
     from tutor.tools import memory
     monkeypatch.setattr(memory, "ROOT", tmp_path / "memory")
     steps = [[("transcribe_recording", {})], [("compare_to_assignment", {})], [("score_performance", {})],
-             [("finish_turn", {"decision": "beginner_lesson", "feedback": "Start with bars 1-2.",
+             [("finish_turn", {"tip_kind": "note_names", "decision": "beginner_lesson", "feedback": "Start with bars 1-2.",
                                "next_scope": "0", "next_level": "beginner", "reason": "far off"})]]
     calls = {"n": 0}
 
@@ -160,3 +162,35 @@ def test_tutor_page_sends_a_take_and_shows_the_next_assignment(tmp_path, monkeyp
     assert not at.exception, at.exception
     assert at.session_state["tutor_last"]["me"]["decision"] == "beginner_lesson"
     assert any("chunk 1 of 4" in m.value for m in at.markdown)      # the new assignment is shown
+
+
+def test_scenarios_page_shows_a_tree_and_compares_runs(tmp_path, monkeypatch):
+    import shutil
+    from eval.scenarios import run as R
+    from tests.test_scenarios import scenario, stub_turn
+    from tutor.lesson import rondo_piece
+    shutil.copytree(sources.ROOT / "eval" / "scenarios", tmp_path / "eval" / "scenarios",
+                    ignore=shutil.ignore_patterns("*.py", "__pycache__"))
+    for lab in ("a", "b"):
+        R.run(scenario(depth=2), tmp_path / "runs" / "scenarios" / "t" / lab, turn=stub_turn([]),
+              piece=rondo_piece(), log=lambda *a: None)
+    monkeypatch.setattr(sources, "ROOT", tmp_path)
+    at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "gui/views/scenarios.py"), default_timeout=30)
+    at.run()
+    assert not at.exception, at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "back to start" in text and "n001" in text
+    at.selectbox[2].set_value(at.selectbox[2].options[1]).run()       # compare with the other run
+    assert not at.exception, at.exception
+
+
+def test_tutor_page_shows_a_listen_first_drill(tmp_path, monkeypatch):
+    from tutor.lesson import rondo_piece
+    from tutor.tools import memory
+    monkeypatch.setattr(memory, "ROOT", tmp_path / "memory")
+    a = {"scope": 3, "level": "intermediate", "drill": {"type": "listen_first"}}
+    memory.write_progress("me", rondo_piece().name, {"assignment": a, "history": [], "drill_return": {"scope": 3, "level": "full"}})
+    at = AppTest.from_file(str(sources.ROOT / "gui/views/tutor.py"), default_timeout=60).run()
+    assert not at.exception, at.exception
+    assert any("Drill: listen to the passage" in m.value for m in at.markdown)
+    assert at.get("audio") and any("Listen first" in i.value for i in at.info)

@@ -1,0 +1,4601 @@
+{
+ "scenario": {
+  "name": "chinmay_replay",
+  "description": "The real 2026-11-06 session after attempt 15 (bars 1-2, 5-6, 7-8 mastered; bars 3-4 only at beginner). The first 'like_16' replays attempt 16: 35 with mistakes in bars 1-4.",
+  "start": "chinmay_before_attempt_16",
+  "depth": 3,
+  "max_nodes": 39,
+  "seed": 0,
+  "outcomes": {
+   "like_16": {
+    "score": 35,
+    "errors_in": [
+     0,
+     1
+    ]
+   },
+   "shaky": {
+    "score": 65
+   },
+   "pass": {
+    "score": 100
+   }
+  }
+ },
+ "started": "2026-12-07 21:02:15",
+ "nodes": [
+  {
+   "id": "n001",
+   "parent": "root",
+   "path": [
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_f0126a5eb819.mid",
+   "take_score": 35,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "beginner_lesson",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "The score was 35 (chunk band) on the whole excerpt at full level, with the errors mostly in the first bars, so we restart at the first chunk at beginner level.",
+   "feedback": "Your tempo and rhythm were steady, which is a good base. The notes need work, mostly in the opening bars. In the pickup you skipped the A4 after B4, which has happened several times before. In bar 1, beat 2 you played C#5, but it's C5. In bar 2, beat 2 the turn should be E5-F5-E5-D#5-E5, and you played C#5 and F#5 there. We'll go back to the first two bars at beginner level and slow down, so the sharps and naturals settle in.",
+   "rubric": {
+    "total": 35,
+    "parts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "chunk",
+    "counts": {
+     "right_notes": 3,
+     "complete": 3,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 2,
+      "errors": 3,
+      "types": {
+       "missed": 1,
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "missed",
+     "time": 0.167,
+     "pitch": 69,
+     "description": "Pickup: skipped the A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 1.833,
+     "pitch": 72,
+     "description": "Bar 1, beat 2: played C#5 instead of C5"
+    },
+    {
+     "type": "missed",
+     "time": 2.833,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: skipped the E5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.0,
+     "pitch": 75,
+     "description": "Bar 2, beat 2: played C#5 instead of D#5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.167,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: played F#5 instead of E5"
+    },
+    {
+     "type": "missed",
+     "time": 4.333,
+     "pitch": 80,
+     "description": "Bar 3, beat 2: skipped the G#5"
+    }
+   ],
+   "error": null,
+   "cost": 0.028676,
+   "transcript": "nodes/n001/memory/sessions/sim/20261207-210215.json",
+   "flags": [
+    "relearn_mastered",
+    "regressed_to_start",
+    "ignored_rule"
+   ]
+  },
+  {
+   "id": "n002",
+   "parent": "root",
+   "path": [
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_fcc50b0d83d0.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "easier_version",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "next_assignment_text": "whole excerpt, intermediate",
+   "reason": "Score 65 on the whole excerpt at full level is in the simplify band, so step down to the whole excerpt at intermediate.",
+   "feedback": "Good, steady tempo, and you played every note in the right rhythm. Three pitches were off. In bar 1, beat 2, you played B4 where the note is C5 (B4, C5, D5, C5, B4, C5 is the pattern). In bar 5, beat 1, you played A#5 twice, where the notes are B5 and then A5. Keep those as plain white keys: B5, A5, G5. Play the whole excerpt at the slower intermediate tempo (60 bpm) and listen for those two spots.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 3,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 5,
+      "errors": 2,
+      "types": {
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 1.5,
+     "pitch": 72,
+     "description": "Bar 1, beat 2: played B4 instead of C5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 6.0,
+     "pitch": 83,
+     "description": "Bar 5, beat 1: played A#5 instead of B5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 6.333,
+     "pitch": 81,
+     "description": "Bar 5, beat 1: played A#5 instead of A5"
+    }
+   ],
+   "error": null,
+   "cost": 0.023416,
+   "transcript": "nodes/n002/memory/sessions/sim/20261207-210222.json",
+   "flags": [
+    "ignored_rule"
+   ]
+  },
+  {
+   "id": "n003",
+   "parent": "root",
+   "path": [
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_ddcb126b058e.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "piece_learned",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "next_assignment_text": "whole excerpt, full",
+   "reason": "The whole excerpt at full tempo scored 100 with no mistakes, so the piece is learned.",
+   "feedback": "Perfect take! All 46 notes were right, the rhythm was spot on, and you held the full 90 bpm from the pickup to the last bar. The pickup and the bar 7 B5 used to trip you up, and both were clean this time. Well done, the opening is learned.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.02027,
+   "transcript": "nodes/n003/memory/sessions/sim/20261207-210227.json",
+   "flags": []
+  },
+  {
+   "id": "n004",
+   "parent": "n001",
+   "path": [
+    "like_16",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2f74f38d4e33.mid",
+   "take_score": 32,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 52 on this chunk at beginner level is not a pass yet, and it is the first time at this level, so repeat it before easing off.",
+   "feedback": "Good start: the shape of the phrase is there and your timing is steady. Three things to fix. In the pickup, the second note is G#4, and you played G4. In bar 1, beat 2, you skipped the B4 after the D5. In bar 2, beat 2, you skipped the F5 before the D#5. Play it slowly at 60 bpm and say the notes aloud: B, G#, C, D, B, E, F, D#.",
+   "rubric": {
+    "total": 52,
+    "parts": {
+     "right_notes": 50,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 1,
+     "complete": 2,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 0.89,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.5,
+     "pitch": 68,
+     "description": "Pickup: played G4 instead of G#4"
+    },
+    {
+     "type": "missed",
+     "time": 2.5,
+     "pitch": 71,
+     "description": "Bar 1, beat 2: skipped the B4"
+    },
+    {
+     "type": "missed",
+     "time": 4.0,
+     "pitch": 77,
+     "description": "Bar 2, beat 2: skipped the F5"
+    }
+   ],
+   "error": null,
+   "cost": 0.027246,
+   "transcript": "nodes/n004/memory/sessions/sim/20261207-210231.json",
+   "flags": []
+  },
+  {
+   "id": "n005",
+   "parent": "n001",
+   "path": [
+    "like_16",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2544a6df8a76.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 65 is below the pass mark of 85 and above 50. Rhythm and completeness were good, but two wrong pitches need another try at the same level.",
+   "feedback": "Nice steady tempo, and you played every note. Two pitches were off. In the pickup you played A4, but the first note is B4. In bar 1, beat 2 you played C#5, but it's D5, which is a natural note with no sharp. The line goes B4, G#4, C5, then D5, B4, E5. Try it again slowly, and say \"B\" and \"D\" out loud before you play them.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 2,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: played A4 instead of B4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 2.0,
+     "pitch": 74,
+     "description": "Bar 1, beat 2: played C#5 instead of D5"
+    }
+   ],
+   "error": null,
+   "cost": 0.01938,
+   "transcript": "nodes/n005/memory/sessions/sim/20261207-210237.json",
+   "flags": []
+  },
+  {
+   "id": "n006",
+   "parent": "n001",
+   "path": [
+    "like_16",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_a54b961876f5.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, intermediate",
+   "reason": "Scored 100 at beginner level in this chunk, so the next step is the same chunk with all the notes.",
+   "feedback": "Perfect take of the pickup and bars 1\u20132: every note was right and the rhythm was steady. You played the B4, G#4, C5 pickup and the E5 on bar 2, beat 2 cleanly. Those notes have been skipped before, so that's real progress. Next, play the same bars with all the notes, including the quick runs, still at a slow tempo.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.018298000000000002,
+   "transcript": "nodes/n006/memory/sessions/sim/20261207-210241.json",
+   "flags": []
+  },
+  {
+   "id": "n007",
+   "parent": "n002",
+   "path": [
+    "shaky",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_c48f6100d7a3.mid",
+   "take_score": 35,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "beginner_lesson",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "The whole-excerpt score was 35, which is in the chunk band, so we go back to the first chunk at beginner level.",
+   "feedback": "Your tempo and rhythm were steady, which is a good base. The pitches need work. In the pickup you skipped B4 and A4, and you've skipped them in earlier takes too, so start the piece on B4\u2013A4\u2013G#4\u2013A4. In bar 2 you played D#5 then C#5, but it should be E5 then D#5. In bar 3 you left out the B5 on beat 1 of the second phrase, and in bar 4 you played F#5 where G5 belongs. Let's go back to the pickup and bars 1\u20132 with fewer notes. Play them slowly and check each note before you move on.",
+   "rubric": {
+    "total": 35,
+    "parts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "chunk",
+    "counts": {
+     "right_notes": 3,
+     "complete": 3,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 0.97,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 2,
+      "types": {
+       "missed": 2
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 2,
+      "types": {
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 3,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "missed",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: skipped the B4"
+    },
+    {
+     "type": "missed",
+     "time": 0.25,
+     "pitch": 69,
+     "description": "Pickup: skipped the A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.0,
+     "pitch": 76,
+     "description": "Bar 2, beat 1: played D#5 instead of E5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 4.5,
+     "pitch": 75,
+     "description": "Bar 2, beat 2: played C#5 instead of D#5"
+    },
+    {
+     "type": "missed",
+     "time": 6.0,
+     "pitch": 83,
+     "description": "Bar 3, beat 2: skipped the B5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 8.943,
+     "pitch": 79,
+     "description": "Bar 4, beat 2: played F#5 instead of G5"
+    }
+   ],
+   "error": null,
+   "cost": 0.039176,
+   "transcript": "nodes/n007/memory/sessions/sim/20261207-210244.json",
+   "flags": [
+    "relearn_mastered",
+    "regressed_to_start"
+   ]
+  },
+  {
+   "id": "n008",
+   "parent": "n002",
+   "path": [
+    "shaky",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_125ee132bfb2.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "next_assignment_text": "whole excerpt, intermediate",
+   "reason": "Only three wrong pitches with perfect rhythm and completeness, so the same whole-excerpt intermediate assignment should pass after fixing them.",
+   "feedback": "Good steady tempo, and you played every note with clean rhythm. Three notes were wrong. In the pickup, the 4th note should be A4 and you played G4. In bar 5, beat 1, play A5, not G5. In bar 7, beat 2, play F#5, not G5. Your G# to A turn in the pickup keeps giving you trouble, so play it slowly a few times. Then play the whole thing again at the same slow tempo.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 3,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 5,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 7,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.75,
+     "pitch": 69,
+     "description": "Pickup: played G4 instead of A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 9.5,
+     "pitch": 81,
+     "description": "Bar 5, beat 1: played G5 instead of A5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 14.5,
+     "pitch": 78,
+     "description": "Bar 7, beat 2: played G5 instead of F#5"
+    }
+   ],
+   "error": null,
+   "cost": 0.031950000000000006,
+   "transcript": "nodes/n008/memory/sessions/sim/20261207-210253.json",
+   "flags": []
+  },
+  {
+   "id": "n009",
+   "parent": "n002",
+   "path": [
+    "shaky",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_b84027fdf193.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "next_assignment_text": "whole excerpt, full",
+   "reason": "A perfect 100 on the whole excerpt at intermediate level means the next step is the whole excerpt at full tempo.",
+   "feedback": "That was a clean run: every note and rhythm was right, including the pickup (B4 A4 G#4) and the B5 at the start of bar 7. Both used to trip you up. Next, play the whole excerpt at full tempo, 90 bpm. Keep the same even, relaxed fingering, and watch the pickup and bar 7 as the speed goes up.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.02996,
+   "transcript": "nodes/n009/memory/sessions/sim/20261207-210258.json",
+   "flags": []
+  },
+  {
+   "id": "n010",
+   "parent": "n003",
+   "path": [
+    "pass",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_f0126a5eb819.mid",
+   "take_score": 35,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "beginner_lesson",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "The score of 35 on the whole excerpt at full level is in the chunk band, so we restart with the first two bars at beginner level.",
+   "feedback": "Your tempo and rhythm were steady, which is great. The trouble is in the first bars. In the pickup you skipped the A4 (B4 A4 G#4 A4 C5). In bar 1, beat 2 you played C#5 where it should be C5. In bar 2, beat 2 you played C#5 and F#5 instead of D#5 and E5, and in bar 3, beat 2 you skipped the G#5. The skipped pickup A4 has happened before. Let's go back to the first two bars with fewer notes at 60 bpm. Keep the key in mind: the only sharps here are G#, D#, and F# later on, so there's no C#.",
+   "rubric": {
+    "total": 35,
+    "parts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "chunk",
+    "counts": {
+     "right_notes": 3,
+     "complete": 3,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 2,
+      "errors": 3,
+      "types": {
+       "missed": 1,
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "missed",
+     "time": 0.167,
+     "pitch": 69,
+     "description": "Pickup: skipped the A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 1.833,
+     "pitch": 72,
+     "description": "Bar 1, beat 2: played C#5 instead of C5"
+    },
+    {
+     "type": "missed",
+     "time": 2.833,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: skipped the E5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.0,
+     "pitch": 75,
+     "description": "Bar 2, beat 2: played C#5 instead of D#5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.167,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: played F#5 instead of E5"
+    },
+    {
+     "type": "missed",
+     "time": 4.333,
+     "pitch": 80,
+     "description": "Bar 3, beat 2: skipped the G#5"
+    }
+   ],
+   "error": null,
+   "cost": 0.02394,
+   "transcript": "nodes/n010/memory/sessions/sim/20261207-210303.json",
+   "flags": [
+    "relearn_mastered",
+    "regressed_to_start",
+    "ignored_rule"
+   ]
+  },
+  {
+   "id": "n011",
+   "parent": "n003",
+   "path": [
+    "pass",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_fcc50b0d83d0.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "easier_version",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "next_assignment_text": "whole excerpt, intermediate",
+   "reason": "Score 65 is in the simplify band for the whole excerpt at full level, so I'm stepping down to the whole excerpt at intermediate to fix three wrong pitches in bars 1 and 5.",
+   "feedback": "Your tempo and rhythm were steady, and you played every note. Three pitches were off. In bar 1, beat 2, you played B4 where the second note should be C5 (the line goes D5-C5-B4-C5). In bar 5, you played A#5 twice: beat 1 should be B5, and the next note should be A5. Both are natural notes, so keep your finger off the black key. Play the whole excerpt again at the slower, all-notes version. Aim for those two spots first, then bring the tempo back up.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 3,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 5,
+      "errors": 2,
+      "types": {
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 1.5,
+     "pitch": 72,
+     "description": "Bar 1, beat 2: played B4 instead of C5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 6.0,
+     "pitch": 83,
+     "description": "Bar 5, beat 1: played A#5 instead of B5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 6.333,
+     "pitch": 81,
+     "description": "Bar 5, beat 1: played A#5 instead of A5"
+    }
+   ],
+   "error": null,
+   "cost": 0.02403,
+   "transcript": "nodes/n011/memory/sessions/sim/20261207-210310.json",
+   "flags": [
+    "ignored_rule"
+   ]
+  },
+  {
+   "id": "n012",
+   "parent": "n003",
+   "path": [
+    "pass",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_ddcb126b058e.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "piece_learned",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "next_assignment_text": "whole excerpt, full",
+   "reason": "The take matched all 46 notes at full tempo with no mistakes.",
+   "feedback": "Every note was right and in the right place, and your tempo was steady at 90 bpm. That includes the pickup, the B5 in bar 7 and the E5 in bar 2, which used to trip you up. You've learned the opening of the Rondo alla Turca. Well done!",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.011068,
+   "transcript": "nodes/n012/memory/sessions/sim/20261207-210316.json",
+   "flags": []
+  },
+  {
+   "id": "n013",
+   "parent": "n004",
+   "path": [
+    "like_16",
+    "like_16",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2f74f38d4e33.mid",
+   "take_score": 32,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "The score was 52, which is not yet a pass. Two notes were skipped and one was wrong, so the learner should repeat this chunk at the same level.",
+   "feedback": "Good start: your rhythm was steady and most of the notes were right. In the pickup, the second note should be G#4 and you played G4, so reach for the black key. In bar 1, play B4 after the D5 (the sequence is B4, G#4, C5, D5, B4). In bar 2, play F5 before the D#5, so it goes E5, F5, D#5. Go slowly and say the notes aloud as you play, then try it again.",
+   "rubric": {
+    "total": 52,
+    "parts": {
+     "right_notes": 50,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 1,
+     "complete": 2,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 0.89,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.5,
+     "pitch": 68,
+     "description": "Pickup: played G4 instead of G#4"
+    },
+    {
+     "type": "missed",
+     "time": 2.5,
+     "pitch": 71,
+     "description": "Bar 1, beat 2: skipped the B4"
+    },
+    {
+     "type": "missed",
+     "time": 4.0,
+     "pitch": 77,
+     "description": "Bar 2, beat 2: skipped the F5"
+    }
+   ],
+   "error": null,
+   "cost": 0.022052000000000002,
+   "transcript": "nodes/n013/memory/sessions/sim/20261207-210318.json",
+   "flags": []
+  },
+  {
+   "id": "n014",
+   "parent": "n004",
+   "path": [
+    "like_16",
+    "like_16",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2544a6df8a76.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 65 is below the pass mark in this chunk lesson, with two wrong pitches, so the learner repeats the same chunk at the same level.",
+   "feedback": "Good progress: all 8 notes are there and your rhythm is steady. Two notes are off. In the pickup you played A4, but it should be B4, the note above. In bar 1, beat 2 you played C#5, but it should be D5. This is a different kind of slip from before, since you used to skip notes. Say the pickup as B\u2013G#\u2013C and then D, and play it slowly again.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 2,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: played A4 instead of B4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 2.0,
+     "pitch": 74,
+     "description": "Bar 1, beat 2: played C#5 instead of D5"
+    }
+   ],
+   "error": null,
+   "cost": 0.019319999999999997,
+   "transcript": "nodes/n014/memory/sessions/sim/20261207-210323.json",
+   "flags": []
+  },
+  {
+   "id": "n015",
+   "parent": "n004",
+   "path": [
+    "like_16",
+    "like_16",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_a54b961876f5.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, intermediate",
+   "reason": "Perfect score at beginner level in this chunk, so move up one level to intermediate.",
+   "feedback": "That was a clean take: all 8 notes were right, and the rhythm was steady at 60. The pickup B4\u2013G#4\u2013C5 came out clearly this time, and you didn't skip any notes in bars 1\u20132. Next, play the same bars with all the notes in the quick runs, still slowly.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.018008,
+   "transcript": "nodes/n015/memory/sessions/sim/20261207-210327.json",
+   "flags": []
+  },
+  {
+   "id": "n016",
+   "parent": "n005",
+   "path": [
+    "like_16",
+    "shaky",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2f74f38d4e33.mid",
+   "take_score": 32,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 52 is not yet a pass, and it is the first time at this level that they have not been stuck below 50, so they repeat this chunk.",
+   "feedback": "Good start: the shape of the phrase is there. In the pickup, the second note should be G#4 and you played G4, so check the black key. In bar 1 you skipped the B4 after the D5, and in bar 2 you skipped the F5 before the D#5. Play it slowly with the 60 bpm click and say the notes aloud: B, G#, C, D, B, E, F, D#.",
+   "rubric": {
+    "total": 52,
+    "parts": {
+     "right_notes": 50,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 1,
+     "complete": 2,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 0.89,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.5,
+     "pitch": 68,
+     "description": "Pickup: played G4 instead of G#4"
+    },
+    {
+     "type": "missed",
+     "time": 2.5,
+     "pitch": 71,
+     "description": "Bar 1, beat 2: skipped the B4"
+    },
+    {
+     "type": "missed",
+     "time": 4.0,
+     "pitch": 77,
+     "description": "Bar 2, beat 2: skipped the F5"
+    }
+   ],
+   "error": null,
+   "cost": 0.021252,
+   "transcript": "nodes/n016/memory/sessions/sim/20261207-210331.json",
+   "flags": []
+  },
+  {
+   "id": "n017",
+   "parent": "n005",
+   "path": [
+    "like_16",
+    "shaky",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2544a6df8a76.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 65 came from two wrong pitches, with rhythm and completeness fine and the score above 50, so repeating this chunk at beginner level is right.",
+   "feedback": "Your rhythm and tempo were steady, and you played every note. Two pitches were off. In the pickup you played A4, but it should be B4, which is one step higher. In bar 1, beat 2 you played C#5, but it should be D5. The A4 slip has come up in your earlier attempts too. Before you play, find B4 and D5 on the keys and say the opening aloud as \"B, G#, C, D\". Then play it again slowly.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 2,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: played A4 instead of B4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 2.0,
+     "pitch": 74,
+     "description": "Bar 1, beat 2: played C#5 instead of D5"
+    }
+   ],
+   "error": null,
+   "cost": 0.01999,
+   "transcript": "nodes/n017/memory/sessions/sim/20261207-210336.json",
+   "flags": []
+  },
+  {
+   "id": "n018",
+   "parent": "n005",
+   "path": [
+    "like_16",
+    "shaky",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_a54b961876f5.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, intermediate",
+   "reason": "Scored 100 on the beginner version of this chunk, so the next step is the next level up on the same chunk.",
+   "feedback": "That was a perfect take. Every note was right and the rhythm was steady, including the pickup B4\u2013G#4\u2013C5 and the D5 at the start of bar 1. The pickup and bar 2 gave you trouble before, so this is a real step forward. Next, try the same two bars with all the notes, still at the slow tempo.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.018324,
+   "transcript": "nodes/n018/memory/sessions/sim/20261207-210340.json",
+   "flags": []
+  },
+  {
+   "id": "n019",
+   "parent": "n006",
+   "path": [
+    "like_16",
+    "pass",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "assignment_text": "pickup + bars 1\u20132, intermediate",
+   "take": "takes/take_9c8ec7f6ceab.mid",
+   "take_score": 35,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, intermediate",
+   "reason": "First sub-50 score at this level in the chunk lesson, with 4 real errors (2 wrong notes, 2 skipped notes), so repeat the same chunk before going easier.",
+   "feedback": "Good steady pulse, and the pickup and the start of bar 2 are close. Four spots need fixing. In the pickup, beat 2 should be A4, not A#4. In bar 1, you skipped the D5 on the downbeat and the B4 in the next little turn (C5-B4-C5-E5). In bar 2, beat 2 should be E5, not F#5, so the turn is F5-E5-D#5-E5. Play bar 1 alone slowly a few times, then join it to the pickup and bar 2.",
+   "rubric": {
+    "total": 35,
+    "parts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "chunk",
+    "counts": {
+     "right_notes": 2,
+     "complete": 2,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 14,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 1,
+      "errors": 2,
+      "types": {
+       "missed": 2
+      }
+     },
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.25,
+     "pitch": 69,
+     "description": "Pickup: played A#4 instead of A4"
+    },
+    {
+     "type": "missed",
+     "time": 2.0,
+     "pitch": 74,
+     "description": "Bar 1, beat 2: skipped the D5"
+    },
+    {
+     "type": "missed",
+     "time": 2.5,
+     "pitch": 71,
+     "description": "Bar 1, beat 2: skipped the B4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 4.75,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: played F#5 instead of E5"
+    }
+   ],
+   "error": null,
+   "cost": 0.027278,
+   "transcript": "nodes/n019/memory/sessions/sim/20261207-210344.json",
+   "flags": []
+  },
+  {
+   "id": "n020",
+   "parent": "n006",
+   "path": [
+    "like_16",
+    "pass",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "assignment_text": "pickup + bars 1\u20132, intermediate",
+   "take": "takes/take_b615c7256e53.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, intermediate",
+   "reason": "Rhythm and completeness are fine, but two wrong pitches score 65, so repeat this chunk at the same level.",
+   "feedback": "Good rhythm, and you played every note at a steady tempo. Two pitches were off. In the pickup, the fourth note was A#4 and it should be A4, a white key. In bar 1, beat 2, you played C#5 and it should be D5, also a white key. Both times a black key crept in. Play the pickup slowly, then jump to D5 and keep the key signature in mind: only G# is sharp there. Then repeat bars 0\u20132.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 2,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 14,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.75,
+     "pitch": 69,
+     "description": "Pickup: played A#4 instead of A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 2.0,
+     "pitch": 74,
+     "description": "Bar 1, beat 2: played C#5 instead of D5"
+    }
+   ],
+   "error": null,
+   "cost": 0.019884,
+   "transcript": "nodes/n020/memory/sessions/sim/20261207-210350.json",
+   "flags": []
+  },
+  {
+   "id": "n021",
+   "parent": "n006",
+   "path": [
+    "like_16",
+    "pass",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "assignment_text": "pickup + bars 1\u20132, intermediate",
+   "take": "takes/take_5dcbe857ba03.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 1,
+     "last_attempt": 17
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": 0,
+    "level": "full"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, full",
+   "reason": "Perfect intermediate take of the pickup and bars 1\u20132, so the next step is full tempo on the same passage.",
+   "feedback": "Clean take: all 14 notes were right, and the timing was steady. The pickup B4-A4-G#4-A4 came out whole, and so did the E5 in bar 2. Both used to trip you up. Next, play the same pickup and bars 1\u20132 at full tempo (90 bpm). Keep the notes as even as they are now.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 14,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.010988,
+   "transcript": "nodes/n021/memory/sessions/sim/20261207-210355.json",
+   "flags": []
+  },
+  {
+   "id": "n022",
+   "parent": "n007",
+   "path": [
+    "shaky",
+    "like_16",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2f74f38d4e33.mid",
+   "take_score": 32,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 52 is below the pass mark, with 2 notes skipped and a wrong G#4. This is the first try at this level, so repeat it instead of dropping lower.",
+   "feedback": "Good start. Your rhythm is steady and the shape of the line is right. Three notes need fixing. In the pickup, the second note is G#4, and you played G4. In bar 1, after the D5, play the B4 before you go up to E5. In bar 2, play the F5 before the D#5, so it goes E5, F5, D#5. Play it again slowly at 60 and say the note names as you go.",
+   "rubric": {
+    "total": 52,
+    "parts": {
+     "right_notes": 50,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 1,
+     "complete": 2,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 0.89,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.5,
+     "pitch": 68,
+     "description": "Pickup: played G4 instead of G#4"
+    },
+    {
+     "type": "missed",
+     "time": 2.5,
+     "pitch": 71,
+     "description": "Bar 1, beat 2: skipped the B4"
+    },
+    {
+     "type": "missed",
+     "time": 4.0,
+     "pitch": 77,
+     "description": "Bar 2, beat 2: skipped the F5"
+    }
+   ],
+   "error": null,
+   "cost": 0.02138,
+   "transcript": "nodes/n022/memory/sessions/sim/20261207-210358.json",
+   "flags": []
+  },
+  {
+   "id": "n023",
+   "parent": "n007",
+   "path": [
+    "shaky",
+    "like_16",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2544a6df8a76.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 65 is below the pass mark of 85 and the rhythm is fine, so the learner should repeat this chunk and fix the two wrong pitches.",
+   "feedback": "Nice steady tempo, and you played every note with good rhythm. Two pitches were off. In the pickup you played A4, but the first note is B4. In bar 1, beat 2, you played C#5, but it's D5. The A4 slip keeps coming back, so start on B4 and play B4, G#4, C5, D5 slowly a few times. Then play the whole thing again.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 2,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: played A4 instead of B4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 2.0,
+     "pitch": 74,
+     "description": "Bar 1, beat 2: played C#5 instead of D5"
+    }
+   ],
+   "error": null,
+   "cost": 0.019398,
+   "transcript": "nodes/n023/memory/sessions/sim/20261207-210403.json",
+   "flags": []
+  },
+  {
+   "id": "n024",
+   "parent": "n007",
+   "path": [
+    "shaky",
+    "like_16",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_a54b961876f5.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, intermediate",
+   "reason": "Perfect score on the beginner version of this chunk, so move up one level to all the notes.",
+   "feedback": "That was clean. All 8 notes were right, the rhythm was steady, and the pickup B4\u2013G#4\u2013C5 was complete. That pickup has tripped you up before, so this is a real step forward. Next, play the same bars with all the notes, including the quick runs, still at a slow tempo.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.018056,
+   "transcript": "nodes/n024/memory/sessions/sim/20261207-210407.json",
+   "flags": []
+  },
+  {
+   "id": "n025",
+   "parent": "n008",
+   "path": [
+    "shaky",
+    "shaky",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_c48f6100d7a3.mid",
+   "take_score": 35,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "beginner_lesson",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 35 on the whole excerpt is in the chunk band, and the pickup misses keep recurring, so restart with the first two bars at beginner level.",
+   "feedback": "Your tempo and rhythm were steady, which is a great base. The notes are what slipped. In the pickup you skipped B4 and A4, so start B4-A4-G#4-A4-C5. In bar 2 you played D#5 and C#5 where it should be E5 on beat 1 and D#5 on beat 2. Bar 3 beat 1 skipped the B5, and bar 4 beat 2 had F#5 instead of G5. The pickup has been a repeat miss for you, so let's go back to the first two bars with fewer notes and build up from there.",
+   "rubric": {
+    "total": 35,
+    "parts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "chunk",
+    "counts": {
+     "right_notes": 3,
+     "complete": 3,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 0.97,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 2,
+      "types": {
+       "missed": 2
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 2,
+      "types": {
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 3,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "missed",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: skipped the B4"
+    },
+    {
+     "type": "missed",
+     "time": 0.25,
+     "pitch": 69,
+     "description": "Pickup: skipped the A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.0,
+     "pitch": 76,
+     "description": "Bar 2, beat 1: played D#5 instead of E5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 4.5,
+     "pitch": 75,
+     "description": "Bar 2, beat 2: played C#5 instead of D#5"
+    },
+    {
+     "type": "missed",
+     "time": 6.0,
+     "pitch": 83,
+     "description": "Bar 3, beat 2: skipped the B5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 8.943,
+     "pitch": 79,
+     "description": "Bar 4, beat 2: played F#5 instead of G5"
+    }
+   ],
+   "error": null,
+   "cost": 0.032632,
+   "transcript": "nodes/n025/memory/sessions/sim/20261207-210411.json",
+   "flags": [
+    "relearn_mastered",
+    "regressed_to_start"
+   ]
+  },
+  {
+   "id": "n026",
+   "parent": "n008",
+   "path": [
+    "shaky",
+    "shaky",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_125ee132bfb2.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "next_assignment_text": "whole excerpt, intermediate",
+   "reason": "Score 65 at the whole/intermediate level comes from only three wrong pitches, so repeating this level with targeted fixes fits better than dropping to beginner.",
+   "feedback": "Good steady tempo, and you played every note with clean rhythm. Three notes were wrong. In the pickup, the second note should be A4, and you played G4. In bar 5, beat 1, play A5, not G5. In bar 7, beat 2, play F#5, not G5. The F# is the sharp that gives the tune its flavour, so play bar 7 slowly a few times. Then play the whole excerpt again at the same slow speed.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 3,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 5,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 7,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.75,
+     "pitch": 69,
+     "description": "Pickup: played G4 instead of A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 9.5,
+     "pitch": 81,
+     "description": "Bar 5, beat 1: played G5 instead of A5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 14.5,
+     "pitch": 78,
+     "description": "Bar 7, beat 2: played G5 instead of F#5"
+    }
+   ],
+   "error": null,
+   "cost": 0.032972,
+   "transcript": "nodes/n026/memory/sessions/sim/20261207-210417.json",
+   "flags": []
+  },
+  {
+   "id": "n027",
+   "parent": "n008",
+   "path": [
+    "shaky",
+    "shaky",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_b84027fdf193.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "beginner",
+     "mastered": false,
+     "passes": 1,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "next_assignment_text": "whole excerpt, full",
+   "reason": "Scored 100 on the whole excerpt at intermediate level, so the next step is one level up: the whole excerpt at full tempo.",
+   "feedback": "That was a perfect take. Every note and rhythm was right, from the pickup through bar 8. The pickup and the B5 in bar 7 used to trip you up, and they were clean this time. Next, play the whole excerpt at full tempo (90 bpm) and keep the same even flow.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.029786,
+   "transcript": "nodes/n027/memory/sessions/sim/20261207-210424.json",
+   "flags": []
+  },
+  {
+   "id": "n028",
+   "parent": "n009",
+   "path": [
+    "shaky",
+    "pass",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_f0126a5eb819.mid",
+   "take_score": 35,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "intermediate",
+     "mastered": false,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "beginner_lesson",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "The score of 35 is in the chunk band, and the errors cluster in the opening bars, so we restart with the first two bars at beginner level.",
+   "feedback": "Your tempo and rhythm were steady, and bars 3-8 came out clean. The trouble is in the opening. In the pickup you skipped the A4 again, between B4 and G#4. In bar 1, beat 2 you played C#5, but it's C5. In bar 2, beat 2 the D#5-E5 turn came out as C#5 and F#5, so the notes were wrong. We'll slow down and rebuild the pickup through bar 2 with fewer notes, so your fingers learn the accidentals.",
+   "rubric": {
+    "total": 35,
+    "parts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "chunk",
+    "counts": {
+     "right_notes": 3,
+     "complete": 3,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 2,
+      "errors": 3,
+      "types": {
+       "missed": 1,
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "missed",
+     "time": 0.167,
+     "pitch": 69,
+     "description": "Pickup: skipped the A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 1.833,
+     "pitch": 72,
+     "description": "Bar 1, beat 2: played C#5 instead of C5"
+    },
+    {
+     "type": "missed",
+     "time": 2.833,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: skipped the E5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.0,
+     "pitch": 75,
+     "description": "Bar 2, beat 2: played C#5 instead of D#5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.167,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: played F#5 instead of E5"
+    },
+    {
+     "type": "missed",
+     "time": 4.333,
+     "pitch": 80,
+     "description": "Bar 3, beat 2: skipped the G#5"
+    }
+   ],
+   "error": null,
+   "cost": 0.02344,
+   "transcript": "nodes/n028/memory/sessions/sim/20261207-210428.json",
+   "flags": [
+    "relearn_mastered",
+    "regressed_to_start",
+    "ignored_rule"
+   ]
+  },
+  {
+   "id": "n029",
+   "parent": "n009",
+   "path": [
+    "shaky",
+    "pass",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_fcc50b0d83d0.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "intermediate",
+     "mastered": false,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "easier_version",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "next_assignment_text": "whole excerpt, intermediate",
+   "reason": "Score 65 on the whole excerpt at full tempo is in the simplify band, so the next step is the whole excerpt at intermediate level to fix three wrong pitches.",
+   "feedback": "Great tempo, and you played every note in the right rhythm. Three notes were wrong. In bar 1, beat 2, you played B4 where the C5 goes. In bar 5, beat 1, you played A#5 twice. It should be B5 and then A5, and both are white keys, so keep your hand off the black key. Let's go back to the whole excerpt with all the notes at a slower 60 bpm. Fix those spots first, then bring the tempo back up.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 3,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 5,
+      "errors": 2,
+      "types": {
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 1.5,
+     "pitch": 72,
+     "description": "Bar 1, beat 2: played B4 instead of C5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 6.0,
+     "pitch": 83,
+     "description": "Bar 5, beat 1: played A#5 instead of B5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 6.333,
+     "pitch": 81,
+     "description": "Bar 5, beat 1: played A#5 instead of A5"
+    }
+   ],
+   "error": null,
+   "cost": 0.02416,
+   "transcript": "nodes/n029/memory/sessions/sim/20261207-210433.json",
+   "flags": [
+    "ignored_rule"
+   ]
+  },
+  {
+   "id": "n030",
+   "parent": "n009",
+   "path": [
+    "shaky",
+    "pass",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_ddcb126b058e.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "intermediate",
+     "mastered": false,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "piece_learned",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "next_assignment_text": "whole excerpt, full",
+   "reason": "The whole excerpt at full tempo scored 100 with no mistakes, so the piece is learned.",
+   "feedback": "That was a perfect take. Every note was right, the rhythm was spot on, and you played it at the full 90 bpm from the pickup through bar 8. The pickup A4 and the bar 7 B5 used to trip you up, and they were clean this time. Well done!",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.020243999999999998,
+   "transcript": "nodes/n030/memory/sessions/sim/20261207-210439.json",
+   "flags": []
+  },
+  {
+   "id": "n031",
+   "parent": "n010",
+   "path": [
+    "pass",
+    "like_16",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2f74f38d4e33.mid",
+   "take_score": 32,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 52 is not yet a pass in this chunk lesson, and it's the first try at this level, so the learner repeats the same beginner chunk to fix the G#4 and the two skipped notes.",
+   "feedback": "Good start. Your rhythm and steadiness were fine. Three notes need fixing. In the pickup, play G#4, not G4, because the second note is a sharp. In bar 1, after the D5, play the B4 before the E5. In bar 2, play F5 before the D#5. Play it slowly again and say the notes aloud: B, G#, C, D, B, E, F, D#.",
+   "rubric": {
+    "total": 52,
+    "parts": {
+     "right_notes": 50,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 1,
+     "complete": 2,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 0.89,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "timing",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: the B4 came 118 ms early"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 0.5,
+     "pitch": 68,
+     "description": "Pickup: played G4 instead of G#4"
+    },
+    {
+     "type": "timing",
+     "time": 2.0,
+     "pitch": 74,
+     "description": "Bar 1, beat 2: the D5 came 100 ms late"
+    },
+    {
+     "type": "missed",
+     "time": 2.5,
+     "pitch": 71,
+     "description": "Bar 1, beat 2: skipped the B4"
+    },
+    {
+     "type": "timing",
+     "time": 3.0,
+     "pitch": 76,
+     "description": "Bar 2, beat 1: the E5 came 209 ms late"
+    },
+    {
+     "type": "missed",
+     "time": 4.0,
+     "pitch": 77,
+     "description": "Bar 2, beat 2: skipped the F5"
+    },
+    {
+     "type": "timing",
+     "time": 4.5,
+     "pitch": 75,
+     "description": "Bar 2, beat 2: the D#5 came 182 ms early"
+    }
+   ],
+   "error": null,
+   "cost": 0.021041999999999998,
+   "transcript": "nodes/n031/memory/sessions/sim/20261207-210441.json",
+   "flags": []
+  },
+  {
+   "id": "n032",
+   "parent": "n010",
+   "path": [
+    "pass",
+    "like_16",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_2544a6df8a76.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "Score 65 is below the pass mark of 85 but above 50, with two wrong pitches and good rhythm, so repeating this chunk at the same level fits.",
+   "feedback": "Nice steady tempo, and you played every note. Two pitches were off. In the pickup you played A4, and it should be B4. In bar 1, beat 2 you played C#5, and it should be D5. A4 in the pickup has been a repeat slip, so start on B4 and check your hand position before you play. Try it again slowly.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 2,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: played A4 instead of B4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 2.0,
+     "pitch": 74,
+     "description": "Bar 1, beat 2: played C#5 instead of D5"
+    }
+   ],
+   "error": null,
+   "cost": 0.019360000000000002,
+   "transcript": "nodes/n032/memory/sessions/sim/20261207-210446.json",
+   "flags": []
+  },
+  {
+   "id": "n033",
+   "parent": "n010",
+   "path": [
+    "pass",
+    "like_16",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "assignment_text": "pickup + bars 1\u20132, beginner",
+   "take": "takes/take_a54b961876f5.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": 0,
+    "level": "intermediate"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, intermediate",
+   "reason": "Scored 100 at beginner level on this chunk, so the next step is the same bars at intermediate level.",
+   "feedback": "Perfect take: all 8 notes were right, and your rhythm was steady at 60 bpm. The pickup and bar 2 beat 2 (E5) used to trip you up, and you played them cleanly this time. Next, try the same bars with all the notes, still slowly. That adds the quick runs and the grace notes.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 8,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.018158,
+   "transcript": "nodes/n033/memory/sessions/sim/20261207-210451.json",
+   "flags": []
+  },
+  {
+   "id": "n034",
+   "parent": "n011",
+   "path": [
+    "pass",
+    "shaky",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_c48f6100d7a3.mid",
+   "take_score": 35,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "beginner_lesson",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "The score of 35 is in the chunk band, with wrong and missed notes across the excerpt and the pickup misses recurring, so we restart with the first chunk at beginner level.",
+   "feedback": "Your tempo and rhythm were steady, which is a good base. The pitches need work. In the pickup you skipped B4 and A4, which has happened before, so start G#4 only after you've played B4 and A4 first. Bar 2 had D#5 where E5 belongs and C#5 where D#5 belongs. In bar 3 you skipped the B5 on beat 1, and in bar 4 you played F#5 where G5 belongs. Let's go back to the pickup and bars 1\u20132 with fewer notes at a slow pace. Get those notes secure and then build back up.",
+   "rubric": {
+    "total": 35,
+    "parts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "chunk",
+    "counts": {
+     "right_notes": 3,
+     "complete": 3,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 0.97,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 2,
+      "types": {
+       "missed": 2
+      }
+     },
+     {
+      "bar": 2,
+      "errors": 2,
+      "types": {
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 3,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "missed",
+     "time": 0.0,
+     "pitch": 71,
+     "description": "Pickup: skipped the B4"
+    },
+    {
+     "type": "missed",
+     "time": 0.25,
+     "pitch": 69,
+     "description": "Pickup: skipped the A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.0,
+     "pitch": 76,
+     "description": "Bar 2, beat 1: played D#5 instead of E5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 4.5,
+     "pitch": 75,
+     "description": "Bar 2, beat 2: played C#5 instead of D#5"
+    },
+    {
+     "type": "missed",
+     "time": 6.0,
+     "pitch": 83,
+     "description": "Bar 3, beat 2: skipped the B5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 8.943,
+     "pitch": 79,
+     "description": "Bar 4, beat 2: played F#5 instead of G5"
+    }
+   ],
+   "error": null,
+   "cost": 0.03497,
+   "transcript": "nodes/n034/memory/sessions/sim/20261207-210454.json",
+   "flags": [
+    "relearn_mastered",
+    "regressed_to_start"
+   ]
+  },
+  {
+   "id": "n035",
+   "parent": "n011",
+   "path": [
+    "pass",
+    "shaky",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_125ee132bfb2.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "repeat",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "next_assignment_text": "whole excerpt, intermediate",
+   "reason": "Score of 65 on the whole excerpt at intermediate level is close but not a pass. The rhythm is good and only three pitch slips remain, so repeating the same assignment is better than going easier.",
+   "feedback": "Nice steady tempo, and you played every note with clean rhythm. Three notes were off by a step. In the pickup, the second note should be A4, but you played G4. It's the B4\u2013A4\u2013G#4\u2013A4 turn. In bar 5, the last note of the first group should be A5, but you played G5. In bar 7, beat 2, you played G5, but the note is F#5. Try the passage again slowly. Say \"B A G-sharp A\" out loud for the pickup, and play F#5 into E5 at the end of bar 7.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 3,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 5,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     },
+     {
+      "bar": 7,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 0.75,
+     "pitch": 69,
+     "description": "Pickup: played G4 instead of A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 9.5,
+     "pitch": 81,
+     "description": "Bar 5, beat 1: played G5 instead of A5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 14.5,
+     "pitch": 78,
+     "description": "Bar 7, beat 2: played G5 instead of F#5"
+    }
+   ],
+   "error": null,
+   "cost": 0.033060000000000006,
+   "transcript": "nodes/n035/memory/sessions/sim/20261207-210502.json",
+   "flags": []
+  },
+  {
+   "id": "n036",
+   "parent": "n011",
+   "path": [
+    "pass",
+    "shaky",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "assignment_text": "whole excerpt, intermediate",
+   "take": "takes/take_b84027fdf193.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 2,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "harder",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "next_assignment_text": "whole excerpt, full",
+   "reason": "Perfect 100 on the whole excerpt at intermediate, so the next step up is full tempo.",
+   "feedback": "That was a perfect take. Every note and rhythm was right, including the pickup and the B5 at the start of bar 7, which used to slip. Now try the whole excerpt at full tempo, 90 bpm. Keep the same even, relaxed fingers in the quick runs.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.029614,
+   "transcript": "nodes/n036/memory/sessions/sim/20261207-210509.json",
+   "flags": []
+  },
+  {
+   "id": "n037",
+   "parent": "n012",
+   "path": [
+    "pass",
+    "pass",
+    "like_16"
+   ],
+   "outcome": "like_16",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_f0126a5eb819.mid",
+   "take_score": 35,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 5,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 5,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "beginner_lesson",
+   "next_assignment": {
+    "scope": 0,
+    "level": "beginner"
+   },
+   "next_assignment_text": "pickup + bars 1\u20132, beginner",
+   "reason": "The score of 35 is in the chunk band, with several wrong or missed notes in the first bars, so we restart with the first chunk at beginner level.",
+   "feedback": "Your tempo and rhythm were steady, which is a good base. The notes in the first four bars slipped, though. In the pickup you skipped the A4 (B4 A4 G#4 A4 C5). In bar 1, beat 2, you played C#5 where it should be C5. In bar 2, beat 2, the turn E5 F5 E5 D#5 E5 came out as C#5 and F#5, and in bar 3 the G#5 was missing. Let's go back to the pickup and bars 1\u20132 with fewer notes at a slow 60 bpm. Check each note, especially the A4 and the natural C5, and then build back up.",
+   "rubric": {
+    "total": 35,
+    "parts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "chunk",
+    "counts": {
+     "right_notes": 3,
+     "complete": 3,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 2,
+      "errors": 3,
+      "types": {
+       "missed": 1,
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 0,
+      "errors": 1,
+      "types": {
+       "missed": 1
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "missed",
+     "time": 0.167,
+     "pitch": 69,
+     "description": "Pickup: skipped the A4"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 1.833,
+     "pitch": 72,
+     "description": "Bar 1, beat 2: played C#5 instead of C5"
+    },
+    {
+     "type": "missed",
+     "time": 2.833,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: skipped the E5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.0,
+     "pitch": 75,
+     "description": "Bar 2, beat 2: played C#5 instead of D#5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 3.167,
+     "pitch": 76,
+     "description": "Bar 2, beat 2: played F#5 instead of E5"
+    },
+    {
+     "type": "missed",
+     "time": 4.333,
+     "pitch": 80,
+     "description": "Bar 3, beat 2: skipped the G#5"
+    }
+   ],
+   "error": null,
+   "cost": 0.0235,
+   "transcript": "nodes/n037/memory/sessions/sim/20261207-210513.json",
+   "flags": [
+    "relearn_mastered",
+    "regressed_to_start",
+    "ignored_rule"
+   ]
+  },
+  {
+   "id": "n038",
+   "parent": "n012",
+   "path": [
+    "pass",
+    "pass",
+    "shaky"
+   ],
+   "outcome": "shaky",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_fcc50b0d83d0.mid",
+   "take_score": 65,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 5,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 5,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "easier_version",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "intermediate"
+   },
+   "next_assignment_text": "whole excerpt, intermediate",
+   "reason": "The score of 65 falls in the simplify band at full level, so the whole excerpt goes back to intermediate at 60 bpm to fix the three wrong pitches.",
+   "feedback": "Good tempo, and you played every note with steady rhythm. Three notes were wrong. In bar 1, beat 2 you played B4 where it should be C5, the top of the turn. In bar 5, beat 1 you played A#5 twice, where it should be B5 and then A5. Keep those notes natural, with no sharp. Take the whole excerpt slowly at 60 bpm with all the notes, and check those two spots first.",
+   "rubric": {
+    "total": 65,
+    "parts": {
+     "right_notes": 0,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "simplify",
+    "counts": {
+     "right_notes": 3,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": [
+     {
+      "bar": 5,
+      "errors": 2,
+      "types": {
+       "wrong_pitch": 2
+      }
+     },
+     {
+      "bar": 1,
+      "errors": 1,
+      "types": {
+       "wrong_pitch": 1
+      }
+     }
+    ]
+   },
+   "mistakes": [
+    {
+     "type": "wrong_pitch",
+     "time": 1.5,
+     "pitch": 72,
+     "description": "Bar 1, beat 2: played B4 instead of C5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 6.0,
+     "pitch": 83,
+     "description": "Bar 5, beat 1: played A#5 instead of B5"
+    },
+    {
+     "type": "wrong_pitch",
+     "time": 6.333,
+     "pitch": 81,
+     "description": "Bar 5, beat 1: played A#5 instead of A5"
+    }
+   ],
+   "error": null,
+   "cost": 0.02386,
+   "transcript": "nodes/n038/memory/sessions/sim/20261207-210518.json",
+   "flags": [
+    "ignored_rule"
+   ]
+  },
+  {
+   "id": "n039",
+   "parent": "n012",
+   "path": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "outcome": "pass",
+   "assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "assignment_text": "whole excerpt, full",
+   "take": "takes/take_ddcb126b058e.mid",
+   "take_score": 100,
+   "mastery_before": [
+    {
+     "chunk": 0,
+     "bars": "Pickup + bars 1\u20132",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 5,
+     "relearn_count": 0,
+     "last_attempt": 5
+    },
+    {
+     "chunk": 1,
+     "bars": "Bars 3\u20134",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 3,
+     "relearn_count": 0,
+     "last_attempt": 6
+    },
+    {
+     "chunk": 2,
+     "bars": "Bars 5\u20136",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 4,
+     "relearn_count": 0,
+     "last_attempt": 8
+    },
+    {
+     "chunk": 3,
+     "bars": "Bars 7\u20138",
+     "best_level_passed": "full",
+     "mastered": true,
+     "passes": 5,
+     "relearn_count": 0,
+     "last_attempt": 15
+    }
+   ],
+   "return_to_before": null,
+   "decision": "piece_learned",
+   "next_assignment": {
+    "scope": "whole",
+    "level": "full"
+   },
+   "next_assignment_text": "whole excerpt, full",
+   "reason": "The whole excerpt at full tempo scored 100 with no mistakes, so the piece is learned.",
+   "feedback": "That was a perfect take. Every note was right, the rhythm was even, and you played at the full 90 bpm from the pickup through bar 8. The pickup A4 and the bar 7 B5 used to trip you up, and you played both cleanly this time. Well done. The opening is learned.",
+   "rubric": {
+    "total": 100,
+    "parts": {
+     "right_notes": 100,
+     "complete": 100,
+     "rhythm": 100,
+     "clean": 100
+    },
+    "band": "polish",
+    "counts": {
+     "right_notes": 0,
+     "complete": 0,
+     "rhythm": 0,
+     "clean": 0
+    },
+    "n_notes": 46,
+    "tempo_ratio": 1.0,
+    "worst_bars": []
+   },
+   "mistakes": [],
+   "error": null,
+   "cost": 0.020314,
+   "transcript": "nodes/n039/memory/sessions/sim/20261207-210524.json",
+   "flags": []
+  }
+ ],
+ "stopped": null,
+ "finished": "2026-12-07 21:05:27",
+ "cost_usd": 0.9205
+}

@@ -1,0 +1,9 @@
+{
+  "name": "fresh_learner",
+  "description": "A new learner, nothing mastered.",
+  "start": "fresh",
+  "depth": 3,
+  "max_nodes": 39,
+  "seed": 0,
+  "outcomes": {"pass": {"score": 100}, "close": {"score": 88}, "fail": {"score": 35}}
+}
