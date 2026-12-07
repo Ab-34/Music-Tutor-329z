@@ -64,6 +64,16 @@ def _copy_memory(src: Path, dst: Path) -> None:
         shutil.copy(p, dst / p.name)
 
 
+def _rel(path, base: Path):
+    """Transcript paths are saved relative to the run folder, so a copied run still finds them."""
+    if not path:
+        return None
+    try:
+        return str(Path(path).resolve().relative_to(Path(base).resolve()))
+    except ValueError:
+        return str(path)
+
+
 def _jsonable(x):
     return x.item() if hasattr(x, "item") else (x.__dict__ if hasattr(x, "__dict__") else str(x))
 
@@ -128,7 +138,7 @@ def run(sc: dict, out_dir: Path, turn=None, piece=None, log=print) -> dict:
                             mistakes=[{k: m.get(k) for k in ("type", "time", "pitch", "description")}
                                       for m in res.get("mistakes") or []],
                             error=res.get("error"), cost=(res.get("usage") or {}).get("cost_usd", 0.0),
-                            transcript=res.get("transcript"))
+                            transcript=_rel(res.get("transcript"), out_dir))
                 node["flags"] = flags(piece, table, return_to, attempt, res, rows)
                 done[key] = node
                 log(f"        → {node['decision']} → {node['next_assignment_text']}  {node['flags'] or ''}")
@@ -181,7 +191,16 @@ def main(argv=None) -> None:
     ap.add_argument("--max-nodes", type=int)
     ap.add_argument("--label", default="run")
     ap.add_argument("--yes", action="store_true", help="skip the cost confirmation")
+    ap.add_argument("--reflag", action="store_true", help="scenario is a run folder: recompute its flags, no LLM")
     a = ap.parse_args(argv)
+    if a.reflag:
+        from eval.scenarios.flags import reflag
+        f = Path(a.scenario) / "tree.json"
+        tree = reflag(json.loads(f.read_text()), rondo_piece())
+        f.write_text(json.dumps(tree, indent=1, default=_jsonable))
+        (f.parent / "summary.md").write_text(summary(tree))
+        print(summary(tree))
+        return
     path = Path(a.scenario)
     if not path.exists():
         path = Path(__file__).parent / f"{a.scenario}.json"

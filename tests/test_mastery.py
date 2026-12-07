@@ -105,3 +105,16 @@ def test_refresher_is_expected_for_regressions_in_mastered_chunks():
     assert expected(PIECE, NONE, None, WHOLE, 60, by) == {"easier_version"}
     clean = flags(PIECE, ALL, None, WHOLE, res("refresher", {"scope": 3, "level": "full"}, 60, mistakes), [])
     assert clean == []
+
+
+def test_flags_mark_only_the_decision_that_starts_a_relearn():
+    b0 = {"scope": 0, "level": "beginner"}
+    f = flags(PIECE, ALL, None, b0, res("repeat", b0, 40), [])
+    assert "relearn_mastered" not in f and "regressed_to_start" not in f      # already in that lesson
+    f = flags(PIECE, ALL, None, b0, res("harder", {"scope": 0, "level": "intermediate"}, 100), [])
+    assert "relearn_mastered" not in f
+
+
+def test_finished_learner_is_not_a_loop():
+    path = [{"assignment": WHOLE, "score": 100}] * 2
+    assert "loop" not in flags(PIECE, ALL, None, WHOLE, res("piece_learned", WHOLE, 100), path)

@@ -1,9 +1,11 @@
 """Automatic flags on scenario-tree nodes, and the reference policy (spec A4) used only to flag.
 
 Flags:
-  relearn_mastered    next assignment is a mastered chunk below full, with no refresher in progress
-  regressed_to_start  next assignment is chunk 0 at beginner although some chunk is mastered
-  loop                3rd attempt in a row on the same assignment, no score improvement, and assigned again
+  relearn_mastered    sends the learner to a mastered chunk below full (from anywhere else), no refresher in progress
+  regressed_to_start  sends the learner to chunk 0 at beginner (from anywhere else) although some chunk is mastered
+  loop                3rd failed attempt in a row on the same assignment, no score improvement, and assigned again
+
+relearn_mastered and regressed_to_start mark the decision that starts the move, not every step after it.
   ignored_rule        decision outside what the reference policy expects (informational)
 """
 from __future__ import annotations
@@ -41,6 +43,18 @@ def expected(piece: Piece, table: list[dict], return_to: dict | None, attempt: d
     return {"repeat", "easier"}
 
 
+def reflag(tree: dict, piece: Piece) -> dict:
+    """Recompute every node's flags from what tree.json saved (no LLM calls)."""
+    by_id = {n["id"]: n for n in tree["nodes"]}
+    for n in tree["nodes"]:
+        chain, x = [], by_id.get(n["parent"])
+        while x:
+            chain.append({"assignment": x["assignment"], "score": (x.get("rubric") or {}).get("total", x["take_score"])})
+            x = by_id.get(x["parent"])
+        n["flags"] = flags(piece, n["mastery_before"], n.get("return_to_before"), n["assignment"], n, chain[::-1])
+    return tree
+
+
 def flags(piece: Piece, table: list[dict], return_to: dict | None, attempt: dict, result: dict,
           path: list[dict]) -> list[str]:
     """table / return_to: memory before the attempt. result: run_tutor_turn output.
@@ -52,13 +66,14 @@ def flags(piece: Piece, table: list[dict], return_to: dict | None, attempt: dict
         return ["error"]
     if nxt["scope"] != "whole":
         c = int(nxt["scope"])
-        if table[c]["mastered"] and nxt["level"] != "full" and return_to is None:
+        already = attempt["scope"] == nxt["scope"] and attempt["level"] != "full"   # already relearning it
+        if table[c]["mastered"] and nxt["level"] != "full" and return_to is None and not already:
             out.append("relearn_mastered")
-    if nxt == {"scope": 0, "level": "beginner"} and any(r["mastered"] for r in table):
+    if (nxt == {"scope": 0, "level": "beginner"} and attempt != nxt and any(r["mastered"] for r in table)):
         out.append("regressed_to_start")
     recent = path[-2:] + [{"assignment": attempt, "score": score}]
     if (len(recent) == 3 and all(r["assignment"] == attempt for r in recent) and nxt == attempt
-            and recent[-1]["score"] <= recent[0]["score"]):
+            and all(r["score"] < POLISH_AT for r in recent) and recent[-1]["score"] <= recent[0]["score"]):
         out.append("loop")
     by_chunk = M.locate(result.get("mistakes") or [], piece, assignment_target(piece, attempt))
     if result["decision"] not in expected(piece, table, return_to, attempt, score, by_chunk):

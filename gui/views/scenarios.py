@@ -126,7 +126,7 @@ st.markdown("**Mastery before this attempt**")
 st.dataframe(n["mastery_before"], hide_index=True)
 if n.get("mistakes"):
     st.markdown("**Mistakes the agent kept:** " + "; ".join(m.get("description") or "" for m in n["mistakes"]))
-tx = Path(n["transcript"]) if n.get("transcript") else None
+tx = (pick.parent / n["transcript"]) if n.get("transcript") else None
 if tx and tx.exists():
     with st.expander("What the tutor did"):
         t = json.loads(tx.read_text())
