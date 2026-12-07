@@ -153,8 +153,8 @@ Guidance (use judgement; say why when you deviate):
   A drill keeps the passage's scope; its level sets the tempo (dotted is always slow).
 - Inside a drill (pending_drill in the history):
   - pass: the next back_chain step, or decision "resume" with the passage in pending_drill.return_to.
-  - not yet: "repeat" once, then a different drill or a lower level. After 3 drill attempts without a pass,
-    "resume" anyway, with a new kind of tip.
+  - not yet: "repeat" once (it repeats the same drill), then a different drill, or "easier" (the same drill at a
+    lower level). After 3 drill attempts without a pass, "resume" anyway, with a new kind of tip.
 - tip_kind in finish_turn says how your feedback explains the fix. When nobody is stuck it is usually note_names.
 - Look at the history. If the same mistake keeps coming back, say so and focus on it.
 Feedback goes to the learner: 2-4 short sentences, warm and concrete, naming the bar, beat and notes. Refer to a
@@ -368,10 +368,13 @@ class TutorSession:
         if tip_kind not in drills.TIP_KINDS:
             raise ValueError(f"tip_kind is required: one of {drills.TIP_KINDS}")
         nxt = {"scope": _scope(next_scope), "level": next_level}
-        if decision == "drill":
-            if not drill_type:
-                raise ValueError("a drill decision needs drill_type")
+        if decision == "drill" and not drill_type:
+            raise ValueError("a drill decision needs drill_type")
+        if drill_type and decision != "resume":
             nxt["drill"] = self._drill(drill_type, drill_at_mistake_id, drill_notes)
+        elif (decision in ("repeat", "easier") and self.assignment.get("drill")
+              and nxt["scope"] == self.assignment["scope"]):
+            nxt["drill"] = dict(self.assignment["drill"])   # repeating a drill (or easing it) keeps the drill
         assignment_target(self.piece, nxt)  # validates
         if decision == "resume":
             dr = self.progress.get("drill_return")

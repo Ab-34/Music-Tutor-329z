@@ -120,13 +120,17 @@ def _same_spot(a: dict | None, b: dict | None) -> bool:
 def stuck(history: list[dict], piece: Piece) -> dict | None:
     """{reason: [...], spot: {time, where, pitch, passage}, attempts} if the learner is stuck, else None.
 
-    repeated_fail: the last 2+ attempts were the same assignment and none passed.
+    repeated_fail: the last 2+ attempts were the same assignment and none passed (drill attempts in between are
+    skipped, so failing the passage again after a drill still counts).
     recurring_mistake: the same note was wrong in 2+ of the last 3 attempts (rows that saved their mistakes)."""
     if not history:
         return None
     last = history[-1]
     k = 0
+    in_drill = bool(last["assignment"].get("drill"))
     for h in reversed(history):
+        if not in_drill and h["assignment"].get("drill"):
+            continue          # a drill in between doesn't end a run of failures on the passage
         if h["assignment"] != last["assignment"] or _passed(h):
             break
         k += 1

@@ -220,3 +220,10 @@ def test_drill_never_resumes():
     T3 = M.mastery([], PIECE)
     assert "drill_never_resumes" in flags(PIECE, T3, None, d, drill_res("drill", dict(B78, drill={"type": "back_chain", "notes": 4})), path)
     assert "drill_never_resumes" not in flags(PIECE, T3, None, d, drill_res("resume", B78, 100), path)
+
+
+def test_failing_the_passage_again_after_a_drill_is_still_stuck():
+    d = dict(B78, drill={"type": "spot", "at": 9.333})
+    s = M.stuck([attempt(80), attempt(78), attempt(70, a=d), attempt(79)], PIECE)
+    assert s and s["reason"] == ["repeated_fail"] and s["attempts"] == 3
+    assert M.stuck([attempt(80), attempt(70, a=d), attempt(65, a=d)], PIECE)["attempts"] == 2   # stuck in the drill

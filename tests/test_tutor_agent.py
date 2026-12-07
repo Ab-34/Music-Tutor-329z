@@ -309,3 +309,16 @@ def test_drill_and_tip_validation(tmp_path, monkeypatch):
     assert "tip_kind is required" in errs[1] and "no drill is in progress" in errs[2]
     assert "needs drill_at_mistake_id" in errs[3] and "drill type" in errs[4]
     assert res["next_assignment"] == dict(B78, drill={"type": "dotted"})
+
+
+def test_repeat_inside_a_drill_keeps_the_drill(tmp_path, monkeypatch):
+    seed("recurring_mistake")
+    turn(monkeypatch, [[("transcribe_recording", {})], [("compare_to_assignment", {})],
+                       drill_finish("spot", level="intermediate", drill_at_mistake_id=0)], B78, 80, tmp_path,
+         wrong_at=[9.333])
+    d = memory.read_progress("sim", PIECE.name)["assignment"]
+    res, _ = turn(monkeypatch, [[("transcribe_recording", {})], finish("repeat", 3, "intermediate")], d, 60, tmp_path)
+    assert res["next_assignment"] == d                                     # same drill again
+    res, _ = turn(monkeypatch, [[("transcribe_recording", {})], finish("easier", 3, "beginner")], d, 40, tmp_path)
+    assert res["next_assignment"] == dict(d, level="beginner")             # same drill, lower level
+    assert memory.read_progress("sim", PIECE.name)["drill_return"] == B78
