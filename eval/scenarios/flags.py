@@ -7,6 +7,9 @@ Flags:
 
 relearn_mastered and regressed_to_start mark the decision that starts the move, not every step after it.
   ignored_rule        decision outside what the reference policy expects (informational)
+  same_again          stuck, the attempt failed again, and the tutor gave no drill and no new kind of tip
+  retried_failed_drill  a drill type already tried at this spot that didn't work
+  drill_never_resumes   after 3 drill attempts in a row, yet another drill
 """
 from __future__ import annotations
 
@@ -26,6 +29,8 @@ def expected(piece: Piece, table: list[dict], return_to: dict | None, attempt: d
              by_chunk: dict[int, int]) -> set[str]:
     """Decisions the reference policy accepts for this attempt."""
     passed = score >= POLISH_AT
+    if attempt.get("drill"):
+        return {"harder", "resume", "drill"} if passed else {"repeat", "drill", "easier", "resume"}
     if attempt["scope"] == "whole":
         if attempt["level"] == "full":
             if passed:
@@ -43,28 +48,50 @@ def expected(piece: Piece, table: list[dict], return_to: dict | None, attempt: d
     return {"repeat", "easier"}
 
 
-def reflag(tree: dict, piece: Piece) -> dict:
-    """Recompute every node's flags from what tree.json saved (no LLM calls)."""
+def path_row(piece: Piece, node: dict, stuck_spot: dict | None) -> dict:
+    """A history-like row for a tree node, built from what tree.json records (works for any agent version)."""
+    tgt = assignment_target(piece, node["assignment"])
+    mistakes = [{"type": m["type"], "time": round(tgt.to_piece_time(float(m["time"])), 3), "pitch": m.get("pitch")}
+                for m in node.get("mistakes") or [] if m.get("time") is not None]
+    return {"assignment": node["assignment"], "score": (node.get("rubric") or {}).get("total", node.get("take_score")),
+            "decision": node.get("decision"), "next_assignment": node.get("next_assignment"),
+            "tip_kind": node.get("tip_kind") or "note_names", "mistakes": mistakes, "stuck_spot": stuck_spot}
+
+
+def before(piece: Piece, root_history: list[dict], path: list[dict]) -> tuple[dict | None, list[dict]]:
+    """Stuck state and strategies tried at its spot, before the next attempt."""
+    rows = list(root_history) + list(path)
+    st = M.stuck(rows, piece)
+    return st, (M.strategies_tried(rows, piece, st["spot"]) if st else [])
+
+
+def reflag(tree: dict, piece: Piece, root_history: list[dict] | None = None) -> dict:
+    """Recompute every node's flags (and stuck_before) from what tree.json saved (no LLM calls)."""
+    root_history = root_history or []
     by_id = {n["id"]: n for n in tree["nodes"]}
-    for n in tree["nodes"]:
-        chain, x = [], by_id.get(n["parent"])
-        while x:
-            chain.append({"assignment": x["assignment"], "score": (x.get("rubric") or {}).get("total", x["take_score"])})
-            x = by_id.get(x["parent"])
-        n["flags"] = flags(piece, n["mastery_before"], n.get("return_to_before"), n["assignment"], n, chain[::-1])
+    rows_of: dict[str, list[dict]] = {"root": []}
+    for n in tree["nodes"]:  # parents come before children
+        path = rows_of[n["parent"]]
+        st, tried = before(piece, root_history, path)
+        n["stuck_before"], n["tried_before"] = st, tried
+        n["flags"] = flags(piece, n["mastery_before"], n.get("return_to_before"), n["assignment"], n,
+                           [{"assignment": r["assignment"], "score": r["score"], "drill": r["assignment"].get("drill")}
+                            for r in path], st, tried)
+        rows_of[n["id"]] = path + [path_row(piece, n, st["spot"] if st else None)]
     return tree
 
 
 def flags(piece: Piece, table: list[dict], return_to: dict | None, attempt: dict, result: dict,
-          path: list[dict]) -> list[str]:
-    """table / return_to: memory before the attempt. result: run_tutor_turn output.
-    path: earlier nodes on this path, oldest first, each {"assignment", "score"}."""
+          path: list[dict], stuck_before: dict | None = None, tried: list[dict] | None = None) -> list[str]:
+    """table / return_to: memory before the attempt. result: run_tutor_turn output (or a tree node).
+    path: earlier nodes on this path, oldest first, each {"assignment", "score"}.
+    stuck_before / tried: mastery.stuck and strategies_tried before the attempt (see `before`)."""
     out = []
     nxt = result.get("next_assignment")
     score = (result.get("rubric") or {}).get("total")
     if result.get("decision") is None or nxt is None or score is None:
         return ["error"]
-    if nxt["scope"] != "whole":
+    if nxt["scope"] != "whole" and not nxt.get("drill"):
         c = int(nxt["scope"])
         already = attempt["scope"] == nxt["scope"] and attempt["level"] != "full"   # already relearning it
         if table[c]["mastered"] and nxt["level"] != "full" and return_to is None and not already:
@@ -76,6 +103,20 @@ def flags(piece: Piece, table: list[dict], return_to: dict | None, attempt: dict
             and all(r["score"] < POLISH_AT for r in recent) and recent[-1]["score"] <= recent[0]["score"]):
         out.append("loop")
     by_chunk = M.locate(result.get("mistakes") or [], piece, assignment_target(piece, attempt))
-    if result["decision"] not in expected(piece, table, return_to, attempt, score, by_chunk):
+    ok = expected(piece, table, return_to, attempt, score, by_chunk) | ({"drill"} if stuck_before else set())
+    if result["decision"] not in ok:
         out.append("ignored_rule")
+    tried = tried or []
+    kind = result.get("tip_kind") or "note_names"
+    if stuck_before and score < POLISH_AT and result["decision"] != "drill":   # still failing: something new?
+        used = {t["tip_kind"] or "note_names" for t in tried} | {"note_names"}
+        if kind in used:
+            out.append("same_again")
+    if result["decision"] == "drill" and (nxt.get("drill") or {}).get("type") in {
+            t["drill"] for t in tried if t["drill"] and t["worked"] is False}:
+        out.append("retried_failed_drill")
+    drills_in_row = [r for r in (path[-2:] + [{"assignment": attempt}])]
+    if (len(drills_in_row) == 3 and all(r["assignment"].get("drill") for r in drills_in_row)
+            and nxt.get("drill")):
+        out.append("drill_never_resumes")
     return out

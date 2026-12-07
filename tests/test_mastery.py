@@ -176,3 +176,47 @@ def test_strategies_tried_and_whether_they_worked():
     u = M.untried(tried)
     assert "spot" not in u["drills"] and "dotted" not in u["drills"] and "back_chain" in u["drills"]
     assert "interval" not in u["tip_kinds"] and "note_names" not in u["tip_kinds"] and "body" in u["tip_kinds"]
+
+
+# ---- drill flags -------------------------------------------------------------
+from eval.scenarios.flags import before  # noqa: E402
+
+STUCK_ROWS = [attempt(80, [G5]), attempt(78, [G5])]
+
+
+def drill_res(decision, nxt, score=80, tip_kind="note_names"):
+    return dict(res(decision, nxt, score), tip_kind=tip_kind)
+
+
+def test_same_again_when_stuck_and_nothing_new():
+    st, tried = before(PIECE, STUCK_ROWS, [])
+    assert st is not None
+    T3 = M.mastery([], PIECE)
+    f = flags(PIECE, T3, None, B78, drill_res("repeat", B78), [], st, tried)
+    assert "same_again" in f
+    assert "same_again" not in flags(PIECE, T3, None, B78, drill_res("repeat", B78, tip_kind="counting"), [], st, tried)
+    d = dict(B78, drill={"type": "spot", "at": 9.333})
+    assert "same_again" not in flags(PIECE, T3, None, B78, drill_res("drill", d), [], st, tried)
+    assert "same_again" not in flags(PIECE, T3, None, B78, drill_res("repeat", B78), [], None, [])   # not stuck
+    assert "same_again" not in flags(PIECE, T3, None, B78, drill_res("harder", B78, 90), [], st, tried)  # passed
+
+
+def test_retried_failed_drill():
+    spot = {"time": 9.333, "passage": B78}
+    d = dict(B78, drill={"type": "spot", "at": 9.333})
+    rows = STUCK_ROWS + [attempt(78, [G5], stuck_spot=spot, next_assignment=d, decision="drill"),
+                         attempt(90, a=d, next_assignment=B78, decision="resume"), attempt(79, [G5])]
+    st, tried = before(PIECE, rows, [])
+    assert any(t["drill"] == "spot" and t["worked"] is False for t in tried)
+    T3 = M.mastery([], PIECE)
+    assert "retried_failed_drill" in flags(PIECE, T3, None, B78, drill_res("drill", d), [], st, tried)
+    dotted = dict(B78, drill={"type": "dotted"})
+    assert "retried_failed_drill" not in flags(PIECE, T3, None, B78, drill_res("drill", dotted), [], st, tried)
+
+
+def test_drill_never_resumes():
+    d = dict(B78, drill={"type": "dotted"})
+    path = [{"assignment": d, "score": 60}, {"assignment": d, "score": 62}]
+    T3 = M.mastery([], PIECE)
+    assert "drill_never_resumes" in flags(PIECE, T3, None, d, drill_res("drill", dict(B78, drill={"type": "back_chain", "notes": 4})), path)
+    assert "drill_never_resumes" not in flags(PIECE, T3, None, d, drill_res("resume", B78, 100), path)

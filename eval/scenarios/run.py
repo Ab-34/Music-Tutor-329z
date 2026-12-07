@@ -14,10 +14,11 @@ import json
 import shutil
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 from eval.scenarios import presets
-from eval.scenarios.flags import flags
+from eval.scenarios.flags import before, flags, path_row, reflag
 from eval.scenarios.synth_take import make_take
 from tutor import llm
 from tutor import mastery as M
@@ -86,10 +87,11 @@ def run(sc: dict, out_dir: Path, turn=None, piece=None, log=print) -> dict:
     out_dir = Path(out_dir)
     root_mem = out_dir / "nodes" / "root" / "memory"
     presets.build(sc["start"], root_mem, LEARNER, piece)
+    root_history = memory.read_progress(LEARNER, piece.name, root=root_mem).get("history", [])
     tree = {"scenario": sc, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "nodes": [], "stopped": None}
     write = lambda: (out_dir / "tree.json").write_text(json.dumps(tree, indent=1, default=_jsonable))
     done: dict[tuple[str, str], dict] = {}   # (memory hash, outcome) -> node, for dedup
-    queue = [("root", root_mem, [], [])]     # (parent id, parent memory, outcome path, earlier attempts)
+    queue = [("root", root_mem, [], [])]     # (parent id, parent memory, outcome path, earlier attempts as rows)
     n = 0
     while queue and tree["stopped"] is None:
         parent, pmem, path, rows = queue.pop(0)
@@ -99,6 +101,7 @@ def run(sc: dict, out_dir: Path, turn=None, piece=None, log=print) -> dict:
         attempt = progress.get("assignment") or {"scope": "whole", "level": "full"}
         table = M.mastery(progress.get("history", []), piece)
         return_to = progress.get("return_to")
+        st, tried = before(piece, root_history, rows)
         for name, spec in sc["outcomes"].items():
             if n >= sc["max_nodes"]:
                 tree["stopped"] = f"max_nodes ({sc['max_nodes']}) reached"
@@ -114,12 +117,14 @@ def run(sc: dict, out_dir: Path, turn=None, piece=None, log=print) -> dict:
             key = (_memory_hash(pmem), name)
             node = {"id": nid, "parent": parent, "path": path + [name], "outcome": name, "assignment": attempt,
                     "assignment_text": M.describe(piece, attempt), "take": str(take.relative_to(out_dir)),
-                    "take_score": reached, "mastery_before": table, "return_to_before": return_to}
+                    "take_score": reached, "mastery_before": table, "return_to_before": return_to,
+                    "stuck_before": st, "tried_before": tried}
             if key in done:
                 src = done[key]
                 _copy_memory(out_dir / "nodes" / src["id"] / "memory", mem)
-                node.update({k: src[k] for k in ("decision", "next_assignment", "next_assignment_text", "reason",
-                                                 "feedback", "rubric", "mistakes", "flags", "error")},
+                node.update({k: src.get(k) for k in ("decision", "next_assignment", "next_assignment_text", "reason",
+                                                     "feedback", "rubric", "mistakes", "flags", "error", "tip_kind",
+                                                     "drill")},
                             dedup_of=src["id"], cost=0.0, transcript=src.get("transcript"))
             else:
                 _copy_memory(pmem, mem)
@@ -138,16 +143,16 @@ def run(sc: dict, out_dir: Path, turn=None, piece=None, log=print) -> dict:
                             reason=res.get("reason"), feedback=res.get("feedback"), rubric=res.get("rubric"),
                             mistakes=[{k: m.get(k) for k in ("type", "time", "pitch", "description")}
                                       for m in res.get("mistakes") or []],
+                            tip_kind=res.get("tip_kind"), drill=(nxt or {}).get("drill"),
                             error=res.get("error"), cost=(res.get("usage") or {}).get("cost_usd", 0.0),
                             transcript=_rel(res.get("transcript"), out_dir))
-                node["flags"] = flags(piece, table, return_to, attempt, res, rows)
+                node["flags"] = flags(piece, table, return_to, attempt, res, rows, st, tried)
                 done[key] = node
                 log(f"        → {node['decision']} → {node['next_assignment_text']}  {node['flags'] or ''}")
             tree["nodes"].append(node)
             write()
             if not node.get("error"):
-                score = (node.get("rubric") or {}).get("total", reached)
-                queue.append((nid, mem, node["path"], rows + [{"assignment": attempt, "score": score}]))
+                queue.append((nid, mem, node["path"], rows + [path_row(piece, node, st["spot"] if st else None)]))
     tree["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
     tree["cost_usd"] = round(sum(x.get("cost") or 0 for x in tree["nodes"]), 4)
     write()
@@ -161,9 +166,15 @@ def path_line(tree: dict, node: dict) -> str:
     while x:
         chain.append(x)
         x = by_id.get(x["parent"])
-    steps = [f"{c['outcome']}({c['take_score']}): {c['decision']} → {c.get('next_assignment_text')}"
+    steps = [f"{c['outcome']}({c['take_score']}): {c['decision']}"
+             + (f" [{c['tip_kind']} tip]" if c.get("tip_kind") not in (None, "note_names") else "")
+             + f" → {c.get('next_assignment_text')}"
              for c in reversed(chain)]
     return " | ".join(steps) + f"  [{', '.join(node['flags'])}]"
+
+
+FLAGS = ("relearn_mastered", "regressed_to_start", "loop", "same_again", "retried_failed_drill",
+         "drill_never_resumes", "ignored_rule", "error")
 
 
 def summary(tree: dict) -> str:
@@ -176,8 +187,13 @@ def summary(tree: dict) -> str:
              f"Start `{sc['start']}`, depth {sc['depth']}, outcomes {', '.join(sc['outcomes'])}. "
              f"{len(nodes)} nodes, ${tree.get('cost_usd', 0):.2f}." + (f" Stopped: {tree['stopped']}." if tree["stopped"] else ""),
              "", "| Flag | Nodes |", "|---|---|"]
-    lines += [f"| `{f}` | {counts.get(f, 0)} |" for f in ("relearn_mastered", "regressed_to_start", "loop",
-                                                          "ignored_rule", "error")]
+    lines += [f"| `{f}` | {counts.get(f, 0)} |" for f in FLAGS]
+    sf = [x for x in nodes if x.get("stuck_before") and (x.get("rubric") or {}).get("total", 100) < 85]
+    if sf:
+        same = sum(x.get("next_assignment") == x["assignment"] for x in sf)
+        mix = ", ".join(f"{d} {c}" for d, c in sorted(Counter(x.get("decision") for x in sf).items(), key=str))
+        lines += ["", f"Stuck and failed again: {len(sf)} nodes. Given exactly the same exercise again: {same}. "
+                      f"Decisions: {mix}."]
     flagged = [x for x in nodes if x.get("flags")]
     if flagged:
         lines += ["", "## Flagged nodes (path from the start)", ""]
@@ -195,9 +211,10 @@ def main(argv=None) -> None:
     ap.add_argument("--reflag", action="store_true", help="scenario is a run folder: recompute its flags, no LLM")
     a = ap.parse_args(argv)
     if a.reflag:
-        from eval.scenarios.flags import reflag
         f = Path(a.scenario) / "tree.json"
-        tree = reflag(json.loads(f.read_text()), rondo_piece())
+        piece = rondo_piece()
+        root_history = memory.read_progress(LEARNER, piece.name, root=f.parent / "nodes" / "root" / "memory").get("history", [])
+        tree = reflag(json.loads(f.read_text()), piece, root_history)
         f.write_text(json.dumps(tree, indent=1, default=_jsonable))
         (f.parent / "summary.md").write_text(summary(tree))
         print(summary(tree))
