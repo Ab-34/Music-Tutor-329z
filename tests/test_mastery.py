@@ -118,3 +118,14 @@ def test_flags_mark_only_the_decision_that_starts_a_relearn():
 def test_finished_learner_is_not_a_loop():
     path = [{"assignment": WHOLE, "score": 100}] * 2
     assert "loop" not in flags(PIECE, ALL, None, WHOLE, res("piece_learned", WHOLE, 100), path)
+
+
+def test_recurring_mistake_preset_repeats_one_wrong_note(tmp_path):
+    presets.build("recurring_mistake", tmp_path)
+    p = memory.read_progress("sim", PIECE.name, root=tmp_path)
+    last = p["history"][-3:]
+    assert all(h["assignment"] == {"scope": 3, "level": "full"} and h["score"] < 85 for h in last)
+    assert all(h["mistakes"] == [last[0]["mistakes"][0]] for h in last)
+    assert PIECE.where(last[0]["mistakes"][0]["time"]) == "Bar 7, beat 2"
+    [entry] = memory.read("sim", PIECE.name, root=tmp_path)
+    assert entry["count"] == 3

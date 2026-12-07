@@ -40,10 +40,15 @@ def _plan(n_notes: int, room: int, want: int) -> list[dict]:
     return [c[2] for c in combos]
 
 
-def _apply(notes: list[Note], idx: list[int], counts: dict, rng: random.Random) -> list[Note]:
+def _apply(notes: list[Note], idx: list[int], counts: dict, rng: random.Random, forced: list[int] = ()) -> list[Note]:
+    """forced: note indices that always get a wrong pitch (one semitone down), counted in counts['wrong_pitch']."""
     perf = [Note(n.pitch, n.onset, n.offset, n.velocity) for n in notes]
-    pick = rng.sample(idx, counts["wrong_pitch"] + counts["missed"])
-    wrong, missed = pick[:counts["wrong_pitch"]], set(pick[counts["wrong_pitch"]:])
+    forced = list(forced)[:counts["wrong_pitch"]]
+    pool = [i for i in idx if i not in forced]
+    pick = rng.sample(pool, counts["wrong_pitch"] - len(forced) + counts["missed"])
+    wrong, missed = pick[:counts["wrong_pitch"] - len(forced)], set(pick[counts["wrong_pitch"] - len(forced):])
+    for i in forced:
+        perf[i].pitch -= 1
     for i in wrong:
         perf[i].pitch += rng.choice([-2, -1, 1, 2])
     extras = []
@@ -62,27 +67,34 @@ def realized_score(target: list[Note], perf: list[Note]) -> int:
 
 
 def make_take(piece: Piece, assignment: dict, score: int, errors_in: list[int] | None, seed: int,
-              out_dir: Path) -> tuple[Path, int] | None:
-    """A .mid take for `assignment` scoring about `score`; None if errors_in lies outside the assignment."""
+              out_dir: Path, wrong_at: list[float] | None = None) -> tuple[Path, int] | None:
+    """A .mid take for `assignment` scoring about `score`; None if errors_in lies outside the assignment.
+    wrong_at: piece times of notes that must be played wrong (one semitone low) when they're in the assignment,
+    so the same mistake can recur across attempts."""
     tgt = assignment_target(piece, assignment)
     covered = scope_chunks(piece, assignment["scope"])
     where = covered if errors_in is None else [c for c in errors_in if c in covered]
     if not where:
         return None
-    key = json.dumps([piece.name, assignment, score, sorted(where), seed], sort_keys=True, default=str)
+    key = json.dumps([piece.name, assignment, score, sorted(where), seed] + ([sorted(wrong_at)] if wrong_at else []),
+                     sort_keys=True, default=str)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"take_{hashlib.sha256(key.encode()).hexdigest()[:12]}.mid"
 
     notes = tgt.notes
     idx = [i for i, n in enumerate(notes) if chunk_of(piece, tgt.to_piece_time(n.onset)) in where]
+    forced = [i for i, n in enumerate(notes) for t in (wrong_at or [])
+              if abs(tgt.to_piece_time(n.onset) - t) < 0.05]
     best = (notes, 100)
     if score < 100:
         rng = random.Random(key)
         best = (notes, 10**9)
-        for counts in _plan(len(notes), len(idx), score)[:10]:
+        plans = _plan(len(notes), len(idx), score)
+        plans = [c for c in plans if c["wrong_pitch"] >= len(forced)] or plans
+        for counts in plans[:10]:
             for _ in range(5):
-                perf = _apply(notes, idx, counts, rng)
+                perf = _apply(notes, idx, counts, rng, forced)
                 got = realized_score(notes, perf)
                 if abs(got - score) < abs(best[1] - score):
                     best = (perf, got)

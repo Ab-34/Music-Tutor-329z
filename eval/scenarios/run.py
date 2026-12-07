@@ -103,7 +103,8 @@ def run(sc: dict, out_dir: Path, turn=None, piece=None, log=print) -> dict:
             if n >= sc["max_nodes"]:
                 tree["stopped"] = f"max_nodes ({sc['max_nodes']}) reached"
                 break
-            made = make_take(piece, attempt, spec["score"], spec.get("errors_in"), sc["seed"], out_dir / "takes")
+            made = make_take(piece, attempt, spec["score"], spec.get("errors_in"), sc["seed"], out_dir / "takes",
+                             wrong_at=spec.get("wrong_at"))
             if made is None:
                 continue
             take, reached = made

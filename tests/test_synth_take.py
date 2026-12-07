@@ -46,3 +46,14 @@ def test_takes_are_deterministic(tmp_path):
 
 def test_errors_outside_the_assignment_do_not_apply(tmp_path):
     assert make_take(PIECE, {"scope": 0, "level": "full"}, 60, [3], 0, tmp_path) is None
+
+
+def test_wrong_at_forces_the_same_mistake(tmp_path):
+    a = {"scope": 3, "level": "full"}
+    for score in (80, 60):
+        path, reached = make_take(PIECE, a, score, None, 0, tmp_path, wrong_at=[9.333])
+        tgt = assignment_target(PIECE, a)
+        errs = find_errors(tgt.notes, load_midi(path))
+        assert abs(reached - score) <= 5
+        assert any(e["type"] == "wrong_pitch" and e["pitch"] == 79
+                   and abs(tgt.to_piece_time(e["time"]) - 9.333) < 0.05 for e in errs)

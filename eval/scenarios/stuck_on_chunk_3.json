@@ -5,5 +5,15 @@
   "depth": 3,
   "max_nodes": 39,
   "seed": 0,
-  "outcomes": {"pass": {"score": 100}, "stuck": {"score": 80}, "fail": {"score": 35}}
+  "outcomes": {
+    "stuck": {
+      "score": 80
+    },
+    "improves": {
+      "score": 88
+    },
+    "worse": {
+      "score": 60
+    }
+  }
 }

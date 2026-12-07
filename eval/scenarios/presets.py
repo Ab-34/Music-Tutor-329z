@@ -33,6 +33,10 @@ def _ladder(c: int, last: bool) -> list[dict]:
             _row({"scope": c, "level": "full"}, 100, "next_chunk", after)]
 
 
+# Bar 7, beat 2 of the Rondo: G5 (piece time 9.333 s), played a semitone low (F#5) three times running.
+RECURRING = {"type": "wrong_pitch", "time": 9.333, "pitch": 79, "note": "Bar 7, beat 2: played F#5, it's G5"}
+
+
 def _history(name: str, piece: Piece) -> tuple[list[dict], dict]:
     n = len(chunks(piece))
     if name == "fresh":
@@ -48,6 +52,18 @@ def _history(name: str, piece: Piece) -> tuple[list[dict], dict]:
                  _row({"scope": last, "level": "intermediate"}, 100, "harder", {"scope": last, "level": "full"})]
         rows += [_row({"scope": last, "level": "full"}, s, "repeat", {"scope": last, "level": "full"}) for s in (80, 78, 80)]
         return rows, {"scope": last, "level": "full"}
+    if name == "recurring_mistake":
+        first = [_row(WHOLE, 40, "beginner_lesson", {"scope": 0, "level": "beginner"})]
+        rows = first + [r for c in range(n - 1) for r in _ladder(c, False)]
+        last = n - 1
+        a = {"scope": last, "level": "full"}
+        rows += [_row({"scope": last, "level": "beginner"}, 100, "harder", {"scope": last, "level": "intermediate"}),
+                 _row({"scope": last, "level": "intermediate"}, 100, "harder", a)]
+        for s in (80, 78, 82):
+            r = _row(a, s, "repeat", a)
+            r["mistakes"] = [dict(RECURRING)]
+            rows.append(r)
+        return rows, dict(a)
     raise KeyError(name)
 
 
@@ -63,7 +79,7 @@ def _chinmay_before_16(root: Path, learner: str, piece: Piece) -> None:
                                                for m in t["mistakes"]], root=root)
 
 
-PRESETS = ["fresh", "all_chunks_mastered", "stuck_on_chunk_3", "chinmay_before_attempt_16"]
+PRESETS = ["fresh", "all_chunks_mastered", "stuck_on_chunk_3", "recurring_mistake", "chinmay_before_attempt_16"]
 
 
 def build(start: str, root: Path, learner: str = "sim", piece: Piece | None = None) -> None:
@@ -76,6 +92,9 @@ def build(start: str, root: Path, learner: str = "sim", piece: Piece | None = No
     if start in PRESETS:
         hist, a = _history(start, piece)
         memory.write_progress(learner, piece.name, {"assignment": a, "history": hist}, root=root)
+        for h in hist:  # mistake log, as run_tutor_turn would have written it
+            if h.get("mistakes"):
+                memory.write(learner, piece.name, h["mistakes"], root=root)
         return
     src = Path(start)
     if not src.is_dir():
