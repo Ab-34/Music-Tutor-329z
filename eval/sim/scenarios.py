@@ -156,7 +156,13 @@ def respond_one(sc: dict, system: str) -> dict:
                 if h["mistakes"]:
                     memory.write(sysobj.learner, piece.name,
                                  [dict(m, note=piece.where(m["time"])) for m in h["mistakes"]], root=mem)
-        act = sysobj.decide(ctx)
+        try:
+            act = sysobj.decide(ctx)
+        except llm.BudgetExceeded:
+            raise
+        except Exception as e:      # a failed turn counts as repeating the assignment, as in the lesson runner
+            from eval.sim.actions import Action
+            act = Action(dict(a), [], "note_names", "", False, "repeat", "fallback", error=f"{type(e).__name__}: {e}")
     return {"scenario": sc["id"], "system": system, "action": act.to_dict(),
             "shared_action": to_shared(act.raw_decision, a, act.next_assignment, act.declared_done)}
 

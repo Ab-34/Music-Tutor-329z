@@ -214,7 +214,7 @@ class WorkflowTutor(RulesTutor):
                 f"Score: {r.summary()}.\nMistakes found: {'; '.join(descs) or 'none'}.\n"
                 f"Decision: {raw} ({why}). Next assignment: {describe_assignment(ctx.piece, nxt)}.")
         resp = llm.chat([{"role": "system", "content": WORKFLOW_SYSTEM}, {"role": "user", "content": user}],
-                        tag="sim_workflow", max_tokens=2000)
+                        tag="sim_workflow", max_tokens=4000)
         cost = resp["cost_usd"]
         try:
             out = _json_of(llm.text_of(resp))
@@ -238,14 +238,14 @@ class SingleLLMTutor:
                 f"Their assignment: {describe_assignment(ctx.piece, ctx.assignment)}.\n"
                 f"Assignment notes: {score_text(ctx)}\nWhat they played: {take_text(ctx)}")
         resp = llm.chat([{"role": "system", "content": SINGLE_SYSTEM}, {"role": "user", "content": user}],
-                        tag="sim_single", max_tokens=3000)
+                        tag="sim_single", max_tokens=8000)
         feedback, cost = llm.text_of(resp), resp["cost_usd"]
         presp = llm.chat([{"role": "system", "content": PARSER_SYSTEM.replace("{current_level}",
                                                                               ctx.assignment["level"])},
                           {"role": "user", "content": f"Current assignment: "
                                                       f"{describe_assignment(ctx.piece, ctx.assignment)}\n"
                                                       f"Tutor feedback:\n{feedback}"}],
-                         model=PARSER_MODEL, tag="sim_parser", max_tokens=1000,
+                         model=PARSER_MODEL, tag="sim_parser", max_tokens=4000,
                          response_format={"type": "json_schema",
                                           "json_schema": {"name": "tutor_action", "schema": PARSER_SCHEMA}})
         cost += presp["cost_usd"]
