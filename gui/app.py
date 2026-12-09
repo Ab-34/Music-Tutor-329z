@@ -13,6 +13,7 @@ nav = st.navigation({
         st.Page("views/eval.py", title="Eval runs", icon="📊"),
         st.Page("views/scenarios.py", title="Scenario trees", icon="🌳"),
         st.Page("views/label.py", title="Label (Q5)", icon="🏷️"),
+        st.Page("views/keyboard_test.py", title="Keyboard check", icon="⌨️"),
         st.Page("views/spending.py", title="Spending", icon="💸"),
     ],
 })

@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg:#ffffff; --ink:#191919; --ink2:#666; --white:#fafafa; --black:#222; --hit:#257de0; --rec:#ec4647; }
+  body { margin:0; font-family: -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  #wrap { padding:10px 12px; outline:none; border-radius:10px; border:2px solid #e6e6e6; }
+  #wrap:focus { border-color: var(--hit); }
+  .bar { display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+  button { font-size:14px; padding:6px 12px; border-radius:8px; border:1px solid #ccc; background:#fff; cursor:pointer; }
+  button.primary { background:var(--hit); color:#fff; border-color:var(--hit); }
+  button:disabled { opacity:.45; cursor:default; }
+  #status { font-size:13px; color:var(--ink2); }
+  #status.rec { color: var(--rec); font-weight:600; }
+  #keys { position:relative; height:150px; user-select:none; }
+  .w { position:absolute; top:0; width:46px; height:146px; background:var(--white); border:1px solid #bbb;
+       border-radius:0 0 6px 6px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:flex-end;
+       align-items:center; padding-bottom:6px; font-size:12px; color:var(--ink2); }
+  .b { position:absolute; top:0; width:30px; height:90px; background:var(--black); border-radius:0 0 5px 5px; z-index:2;
+       display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:5px;
+       font-size:11px; color:#ddd; box-sizing:border-box; }
+  .down { background: var(--hit) !important; color:#fff !important; }
+  .k { font-weight:700; font-size:13px; }
+</style>
+</head>
+<body>
+<div id="wrap" tabindex="0">
+  <div class="bar">
+    <button id="start" class="primary">Start take</button>
+    <button id="submit" disabled>Submit take</button>
+    <button id="clear" disabled>Clear</button>
+    <label style="font-size:13px"><input type="checkbox" id="countin"> count-in</label>
+    <span id="status">Click here, then press Start take. Keys: A S D F G H J K L ; ' (white), W E T Y U O P (black)</span>
+  </div>
+  <div id="keys"></div>
+</div>
+<script>
+// ---- Streamlit component protocol (no build step) ----
+function send(type, data) { window.parent.postMessage(Object.assign({isStreamlitMessage: true, type}, data), "*"); }
+let args = {bpm: 90, beats: 4};
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "streamlit:render") { args = Object.assign(args, ev.data.args || {}); }
+});
+send("streamlit:componentReady", {apiVersion: 1});
+send("streamlit:setFrameHeight", {height: 215});
+
+// ---- keyboard layout: physical key codes, so the layout works on any keyboard language ----
+const WHITE = [["KeyA",60,"C4"],["KeyS",62,"D4"],["KeyD",64,"E4"],["KeyF",65,"F4"],["KeyG",67,"G4"],["KeyH",69,"A4"],
+               ["KeyJ",71,"B4"],["KeyK",72,"C5"],["KeyL",74,"D5"],["Semicolon",76,"E5"],["Quote",77,"F5"]];
+const BLACK = [["KeyW",61,"C#4",0],["KeyE",63,"D#4",1],["KeyT",66,"F#4",3],["KeyY",68,"G#4",4],["KeyU",70,"A#4",5],
+               ["KeyO",73,"C#5",7],["KeyP",75,"D#5",8]];
+const LABEL = {KeyA:"A",KeyS:"S",KeyD:"D",KeyF:"F",KeyG:"G",KeyH:"H",KeyJ:"J",KeyK:"K",KeyL:"L",Semicolon:";",Quote:"'",
+               KeyW:"W",KeyE:"E",KeyT:"T",KeyY:"Y",KeyU:"U",KeyO:"O",KeyP:"P"};
+const CODE2PITCH = {}; const EL = {};
+const keys = document.getElementById("keys");
+WHITE.forEach(([code, p, name], i) => {
+  const d = document.createElement("div"); d.className = "w"; d.style.left = (i * 46) + "px";
+  d.innerHTML = `<span>${name}</span><span class="k">${LABEL[code]}</span>`; keys.appendChild(d);
+  CODE2PITCH[code] = p; EL[p] = d; d.onmousedown = () => press(p); d.onmouseup = () => release(p); d.onmouseleave = () => release(p);
+});
+BLACK.forEach(([code, p, name, after]) => {
+  const d = document.createElement("div"); d.className = "b"; d.style.left = (after * 46 + 31) + "px";
+  d.innerHTML = `<span>${name.replace("#","♯")}</span><span class="k">${LABEL[code]}</span>`; keys.appendChild(d);
+  CODE2PITCH[code] = p; EL[p] = d; d.onmousedown = () => press(p); d.onmouseup = () => release(p); d.onmouseleave = () => release(p);
+});
+
+// ---- sound: a simple piano-like voice ----
+let ctx = null; const voices = {};
+function audio() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); return ctx; }
+function noteOn(p) {
+  const a = audio(), f = 440 * Math.pow(2, (p - 69) / 12), g = a.createGain(), t = a.currentTime;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.08, t + 1.2); g.connect(a.destination);
+  const oscs = [[1, 1], [2, 0.35], [3, 0.12], [4, 0.05]].map(([h, amp]) => {
+    const o = a.createOscillator(), og = a.createGain(); o.type = h === 1 ? "triangle" : "sine";
+    o.frequency.value = f * h; og.gain.value = amp; o.connect(og); og.connect(g); o.start(t); return o; });
+  voices[p] = {g, oscs};
+}
+function noteOff(p) {
+  const v = voices[p]; if (!v) return; const t = audio().currentTime;
+  v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(Math.max(v.g.gain.value, 0.0001), t);
+  v.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15); v.oscs.forEach(o => o.stop(t + 0.2)); delete voices[p];
+}
+function click(t, hi) {
+  const a = audio(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = hi ? 1500 : 1000;
+  g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.06);
+}
+
+// ---- recording ----
+let armed = false, t0 = null, open = {}, notes = [], armedAt = null;
+const statusEl = document.getElementById("status");
+const btnStart = document.getElementById("start"), btnSubmit = document.getElementById("submit"),
+      btnClear = document.getElementById("clear");
+function setStatus(txt, rec) { statusEl.textContent = txt; statusEl.className = rec ? "rec" : ""; }
+function now() { return performance.now() / 1000; }
+function press(p) {
+  if (open[p] !== undefined) return;
+  noteOn(p); EL[p] && EL[p].classList.add("down");
+  if (armed) { if (t0 === null) t0 = now(); open[p] = now() - t0; setStatus(`Recording… ${notes.length + 1} notes`, true); }
+  else open[p] = null;
+}
+function release(p) {
+  if (open[p] === undefined) return;
+  noteOff(p); EL[p] && EL[p].classList.remove("down");
+  if (armed && open[p] !== null) notes.push([p, +open[p].toFixed(4), +(now() - t0).toFixed(4)]);
+  delete open[p];
+}
+const wrap = document.getElementById("wrap");
+wrap.addEventListener("keydown", (e) => { const p = CODE2PITCH[e.code]; if (p === undefined) return;
+  e.preventDefault(); if (e.repeat) return; press(p); });
+wrap.addEventListener("keyup", (e) => { const p = CODE2PITCH[e.code]; if (p === undefined) return; e.preventDefault(); release(p); });
+function arm() {
+  armed = true; t0 = null; notes = []; open = {}; armedAt = now();
+  btnStart.disabled = true; btnSubmit.disabled = false; btnClear.disabled = false;
+  setStatus("Recording: play when ready (the take starts at your first note).", true); wrap.focus();
+}
+btnStart.onclick = () => {
+  audio(); wrap.focus();
+  if (document.getElementById("countin").checked) {
+    const spb = 60 / (args.bpm || 90), n = args.beats || 4, t = audio().currentTime + 0.1;
+    for (let i = 0; i < n; i++) click(t + i * spb, i === 0);
+    setStatus(`Count-in: ${n} clicks…`, false);
+    setTimeout(arm, (n * spb + 0.1) * 1000 - 60);
+  } else arm();
+};
+btnClear.onclick = () => { notes = []; t0 = null; open = {}; setStatus("Cleared: play again (the take starts at your first note).", true); wrap.focus(); };
+btnSubmit.onclick = () => {
+  Object.keys(open).forEach(p => release(+p));
+  armed = false; btnStart.disabled = false; btnSubmit.disabled = true; btnClear.disabled = true;
+  const dur = armedAt ? now() - armedAt : 0;
+  send("streamlit:setComponentValue", {value: {notes, duration_s: +dur.toFixed(2), nonce: Date.now()}, dataType: "json"});
+  setStatus(`Submitted ${notes.length} notes.`, false);
+};
+</script>
+</body>
+</html>
