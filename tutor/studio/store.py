@@ -58,7 +58,8 @@ def load(learner: str, piece: Piece, root: Path | None = None) -> dict:
     p = _path(learner, root)
     data = json.loads(p.read_text()) if p.exists() else {}
     d = data.get(piece.name) or {}
-    return {"state": normalize(piece, d.get("state")), "turns": d.get("turns", []), "pending": d.get("pending")}
+    return {**d, "state": normalize(piece, d.get("state")), "turns": d.get("turns", []), "pending": d.get("pending"),
+            "takes": d.get("takes", [])}
 
 
 def save(learner: str, piece: Piece, d: dict, root: Path | None = None) -> None:
@@ -107,4 +108,56 @@ def history_for_mastery(piece: Piece, turns: list[dict]) -> list[dict]:
             st = tk["state"]
             out.append({"assignment": {"scope": st["scope"], "level": studio_level(piece, st)}, "score": tk["score"],
                         "mistakes": tk.get("mistakes", [])})
+    return out
+
+
+# ---- the two tracks (agent vs simple LLM), the take log and self-ratings --------------------------------
+
+MODES = {"agent": "Agent (8 actions, memory)", "simple": "Simple LLM (feedback only)"}
+
+
+def track_name(learner: str, mode: str) -> str:
+    """Each tutor keeps its own memory and take log: the agent under the name, the simple LLM under name-simple."""
+    return learner if mode == "agent" else f"{learner}-simple"
+
+
+def test_state(piece: Piece) -> dict:
+    """The yardstick both tutors are compared on: the whole part, all the notes, at full tempo."""
+    s = normalize(piece, None)
+    s.update(scope="whole", bpm=float(round(piece.bpm)), simplify=0)
+    return s
+
+
+def log_take(learner: str, piece: Piece, d: dict, kind: str, analysis: dict, mode: str,
+             feedback: str | None = None, root: Path | None = None) -> int:
+    """Append a take ("practice" or "test") to the track's log; returns its index (rated later)."""
+    d.setdefault("takes", []).append({
+        "t": time.strftime("%Y-%m-%dT%H:%M:%S"), "kind": kind, "mode": mode, "score": analysis["score"],
+        "band": analysis["band"], "n_mistakes": len(analysis["mistakes"]),
+        "n_real_mistakes": sum(m["type"] != "timing" for m in analysis["mistakes"]),
+        "state": analysis["state"], "rating": None, "feedback": feedback})
+    save(learner, piece, d, root)
+    return len(d["takes"]) - 1
+
+
+def rate_take(learner: str, piece: Piece, d: dict, idx: int, rating: int, root: Path | None = None) -> None:
+    d["takes"][idx]["rating"] = int(rating)
+    save(learner, piece, d, root)
+
+
+def unrated(d: dict) -> int | None:
+    takes = d.get("takes", [])
+    return len(takes) - 1 if takes and takes[-1].get("rating") is None else None
+
+
+def tracks(learner: str, root: Path | None = None) -> list[dict]:
+    """Every (mode, piece) track with takes for this learner: [{"mode", "piece", "takes"}]."""
+    out = []
+    for mode in MODES:
+        p = _path(track_name(learner, mode), root)
+        if not p.exists():
+            continue
+        for piece_name, v in json.loads(p.read_text()).items():
+            if v.get("takes"):
+                out.append({"mode": mode, "piece": piece_name, "takes": v["takes"]})
     return out

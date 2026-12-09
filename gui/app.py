@@ -8,6 +8,7 @@ import streamlit as st  # noqa: E402
 
 nav = st.navigation({
     "Tutor": [st.Page("views/studio.py", title="Practice studio", icon="🎹", default=True),
+              st.Page("views/compare.py", title="Compare tutors", icon="⚖️"),
               st.Page("views/tutor.py", title="Learn the Rondo", icon="🎼"),
               st.Page("views/study.py", title="Human study", icon="🧪")],
     "Developer": [

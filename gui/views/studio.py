@@ -17,6 +17,7 @@ from tutor.studio import store  # noqa: E402
 from tutor.studio.agent import propose  # noqa: E402
 from tutor.studio.chords import backing_tracks  # noqa: E402
 from tutor.studio.fingering import suggest  # noqa: E402
+from tutor.studio.simple import simple_feedback  # noqa: E402
 from tutor.studio.state import chips, describe_state, studio_target  # noqa: E402
 
 common.page("Practice studio", "🎹")
@@ -30,11 +31,19 @@ st.caption("Play on your Mac keyboard, tell the tutor how it felt, and it propos
 
 c1, c2 = st.columns([1, 2])
 ss.setdefault("studio_learner", "me")
-learner = c1.text_input("Your name", key="studio_learner").strip() or "me"
+name = c1.text_input("Your name", key="studio_learner").strip() or "me"
 piece_name = c2.selectbox("Song", list(PIECES), key="studio_piece")
 piece = piece_by_name(piece_name)
+c3, c4 = st.columns([1, 1])
+mode = c3.radio("Tutor", list(store.MODES), format_func=store.MODES.get, horizontal=True, key="studio_mode",
+                help="Each tutor keeps its own memory and take log, so you can compare the two (Compare tutors page).")
+kind = c4.radio("This take is", ["practice", "test"], horizontal=True, key="studio_kind",
+                format_func={"practice": "🎯 Practice", "test": "📏 Test (whole part, all notes, full tempo)"}.get,
+                help="Test takes are the same for both tutors and get no feedback: they are the fair comparison.")
+learner = store.track_name(name, mode)
 data = store.load(learner, piece, ROOT)
 state = data["state"]
+play_state = store.test_state(piece) if kind == "test" else state
 
 
 def chip_row(st_, s):
@@ -46,6 +55,22 @@ def ask_tutor(text: str, analysis: dict | None):
         p = propose(learner, piece, data, text=text, analysis=analysis, memory_root=ROOT, use_llm=USE_LLM)
     data["pending"] = {"text": text, "take": store.take_summary(analysis), "analysis": analysis, "proposal": p}
     store.save(learner, piece, data, ROOT)
+    return p
+
+
+def show_analysis(a: dict):
+    with st.container(border=True):
+        st.markdown(f"**Your take: {a['score']}/100** ({a['band']}) · {a['n_played']} of {a['n_target']} notes"
+                    + (f" · {a['tempo']}" if a.get("tempo") else ""))
+        real = [m for m in a["mistakes"] if m["type"] != "timing"]
+        timing = [m for m in a["mistakes"] if m["type"] == "timing"]
+        for m in real[:4]:
+            st.markdown(f"- {m['description']}")
+        if timing:
+            st.caption(f"{len(timing)} note(s) noticeably off the beat: " +
+                       "; ".join(m["description"].split(":")[0] for m in timing[:4]))
+        if not a["mistakes"]:
+            st.markdown("Every note right and in time. 🎉")
 
 
 def choose(action: str, params: dict):
@@ -59,12 +84,12 @@ def choose(action: str, params: dict):
 
 
 # ---- current piece -------------------------------------------------------------------------------
-tgt = studio_target(piece, state)
+tgt = studio_target(piece, play_state)
 fingers = suggest(tgt.notes)
-st.subheader("What to play")
-chip_row(st, state)
+st.subheader("📏 Test take: no feedback, just play it once" if kind == "test" else "What to play")
+chip_row(st, play_state)
 st.code(key_sequence(piece, tgt), language=None)
-if state.get("tips"):
+if state.get("tips") and kind == "practice" and mode == "agent":
     with st.container(border=True):
         st.markdown("**💡 Tips**")
         for t in state["tips"]:
@@ -72,24 +97,84 @@ if state.get("tips"):
             st.markdown(f"- {where}{t.get('text', '')}")
 
 target_arg = [[n.pitch, round(n.onset, 4), round(n.offset, 4), f] for n, f in zip(tgt.notes, fingers)]
-bt = backing_tracks(piece, state, tgt)
-kb_key = f"studio_kb:{learner}:{piece.name}:{len(data['turns'])}"
+bt = backing_tracks(piece, play_state, tgt)
+kb_key = f"studio_kb:{learner}:{piece.name}:{kind}:{len(data['takes'])}:{len(data['turns'])}"
+need_rating = store.unrated(data)
+take = None
+if need_rating is not None:
+    # rate first, before seeing the score or the tutor's reply, so the rating is your own judgement
+    with st.container(border=True):
+        st.markdown("#### How well do you think you played that take?")
+        r = st.radio("1 = not at all, 10 = I nailed it", list(range(1, 11)), index=None, horizontal=True,
+                     key=f"studio_rate:{learner}:{need_rating}")
+        if st.button("Save rating", key="studio_rate_save", type="primary"):
+            if r is None:
+                st.warning("Pick a number from 1 to 10 first.")
+            else:
+                store.rate_take(learner, piece, data, need_rating, r, ROOT)
+                st.rerun()
+    st.stop()
 take = ss.pop("_inject_take", None)
 if take is None:
-    raw = keyboard(key=kb_key, bpm=state["bpm"], beats=piece.beats_per_bar or 4, target=target_arg,
-                   fingers=bool(state["fingers"]), backing=bt if (bt["guitar"] or bt["voice"]) else None)
+    raw = keyboard(key=kb_key, bpm=play_state["bpm"], beats=piece.beats_per_bar or 4, target=target_arg,
+                   fingers=bool(play_state["fingers"]) and kind == "practice",
+                   backing=bt if (bt["guitar"] or bt["voice"]) and kind == "practice" else None)
     if raw and ss.get(f"seen:{kb_key}") != raw.get("nonce"):
         ss[f"seen:{kb_key}"] = raw.get("nonce")
         take = raw
 if take:
     notes = to_notes(take["notes"])
     if notes:
-        analysis = store.analyze_take(piece, state, notes)
+        analysis = store.analyze_take(piece, play_state, notes)
         store.record_take(learner, piece, analysis, ROOT)
-        ask_tutor(ss.get("studio_fb", ""), analysis)
+        text = ss.get("studio_fb", "")
+        if kind == "test":
+            store.log_take(learner, piece, data, "test", analysis, mode, root=ROOT)
+            ss["studio_last_test"] = analysis
+        elif mode == "agent":
+            p = ask_tutor(text, analysis)
+            store.log_take(learner, piece, data, "practice", analysis, mode, feedback=p["message"], root=ROOT)
+        else:
+            with st.spinner("The tutor is listening…"):
+                r = simple_feedback(piece, play_state, notes, text, use_llm=USE_LLM)
+            data["last_simple"] = {"text": text, "feedback": r["feedback"], "fallback": r["fallback"],
+                                   "cost_usd": r["usage"]["cost_usd"]}
+            store.log_take(learner, piece, data, "practice", analysis, mode, feedback=r["feedback"], root=ROOT)
+        ss.pop("studio_fb", None)
         st.rerun()
     else:
         st.warning("That take had no notes. Click the keyboard, press Start take, and play.")
+
+if kind == "test":
+    a = ss.get("studio_last_test")
+    if a and data["takes"] and data["takes"][-1]["kind"] == "test":
+        st.markdown(f"Last test take: **{a['score']}/100**. Switch back to 🎯 Practice to keep learning.")
+    st.stop()
+
+if mode == "simple":
+    st.subheader("Tell the tutor")
+    st.text_area("Anything you want to say (sent with your next take)", key="studio_fb", height=80)
+    last = data.get("last_simple")
+    if last and data["takes"]:
+        with st.container(border=True):
+            st.markdown("### 🧑‍🏫 Tutor")
+            if last.get("text"):
+                st.caption(f"You said: “{last['text']}”")
+            st.markdown(last["feedback"])
+            st.caption("Simple LLM: one call, no tools, no memory, the piece doesn't change"
+                       + (f" · cost ${last['cost_usd']:.3f}" if not last.get("fallback") else " · offline"))
+    else:
+        st.caption("Play a take and the tutor tells you how it went.")
+    pt = [t for t in data["takes"] if t["kind"] == "practice"]
+    if pt:
+        with st.expander(f"History ({len(pt)} practice takes)"):
+            st.dataframe([{"take": i + 1, "your rating": t.get("rating"), "feedback": t.get("feedback")}
+                          for i, t in enumerate(pt)][::-1], hide_index=True)
+    if st.button("Forget this tutor's history for this song", key="studio_forget"):
+        store.save(learner, piece, {"state": store.normalize(piece, None), "turns": [], "pending": None,
+                                    "takes": []}, ROOT)
+        st.rerun()
+    st.stop()
 
 # ---- feedback -----------------------------------------------------------------------------------
 st.subheader("Tell the tutor")
@@ -111,18 +196,7 @@ pend = data.get("pending")
 if pend:
     a = pend.get("analysis")
     if a:
-        with st.container(border=True):
-            st.markdown(f"**Your take: {a['score']}/100** ({a['band']}) · {a['n_played']} of {a['n_target']} notes"
-                        + (f" · {a['tempo']}" if a.get("tempo") else ""))
-            real = [m for m in a["mistakes"] if m["type"] != "timing"]
-            timing = [m for m in a["mistakes"] if m["type"] == "timing"]
-            for m in real[:4]:
-                st.markdown(f"- {m['description']}")
-            if timing:
-                st.caption(f"{len(timing)} note(s) noticeably off the beat: " +
-                           "; ".join(m["description"].split(":")[0] for m in timing[:4]))
-            if not a["mistakes"]:
-                st.markdown("Every note right and in time. 🎉")
+        show_analysis(a)
     p = pend["proposal"]
     with st.container(border=True):
         st.markdown(f"### 🧑‍🏫 {A.LABELS[p['action']]}")
@@ -176,5 +250,6 @@ if data["turns"]:
             ovr = sum(bool(t.get("override")) for t in props) / len(props)
             st.caption(f"Override rate {ovr:.0%} · the tutor predicted your choice {acc:.0%} of the time")
     if st.button("Forget my studio history for this song", key="studio_forget"):
-        store.save(learner, piece, {"state": store.normalize(piece, None), "turns": [], "pending": None}, ROOT)
+        store.save(learner, piece, {"state": store.normalize(piece, None), "turns": [], "pending": None,
+                                    "takes": []}, ROOT)
         st.rerun()
