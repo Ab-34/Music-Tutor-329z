@@ -64,11 +64,23 @@ def test_false_flag_takes_budget_and_gives_nothing():
 
 def test_slow_practice_transfers_partly_to_full_tempo():
     x = L()
+    x.r_full = [0.5] * len(x.r_full)
+    x.r_slow = [0.5] * len(x.r_slow)
     a = {"scope": 1, "level": "intermediate"}
-    f0, s0 = sum(x.r_full), sum(x.r_slow)
     _, errs = x.play(a)
+    assert errs
     x.update(a, errs, Feedback([e["time"] for e in errs]))
-    assert 0 < sum(x.r_full) - f0 < sum(x.r_slow) - s0 + 1e-9
+    i = errs[0]["melody_idx"]
+    assert 0.5 < x.r_full[i] < x.r_slow[i]
+
+
+def test_unflagged_notes_stop_part_way():
+    x = L()
+    for _ in range(60):
+        x.update(CHUNK, [], Feedback())
+    reach = PARAMS["NO_FEEDBACK_REACH"]
+    for r, r0 in zip(x.r_full, x.r0_full):
+        assert r <= r0 + reach * (1 - r0) + 1e-9
 
 
 def test_repeating_the_same_tip_wears_out():

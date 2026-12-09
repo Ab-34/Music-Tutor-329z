@@ -74,7 +74,7 @@ def main() -> None:
         c = checks(LM.PARAMS)
         print(json.dumps({"params": LM.PARAMS, "levels": LM.LEVELS, "checks": c}, indent=1, default=float))
         return
-    grid = {"BUDGET": [16, 20, 24], "CAPACITY_SCALE": [0.8, 1.0, 1.3], "FORGET": [0.4, 0.6]}
+    grid = {"BUDGET": [16, 20, 24], "CAPACITY_SCALE": [0.8, 1.0, 1.3], "NO_FEEDBACK_REACH": [0.4, 0.6]}
     best = []
     for vals in itertools.product(*grid.values()):
         p = dict(LM.PARAMS, **dict(zip(grid, vals)))
