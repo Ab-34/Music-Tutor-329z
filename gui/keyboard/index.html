@@ -176,8 +176,13 @@ btnSubmit.onclick = () => {
 };
 
 // ---- frame height follows the content (the bar can wrap on narrow windows) ----
-function fitHeight() { send("streamlit:setFrameHeight", {height: document.documentElement.scrollHeight + 4}); }
-new ResizeObserver(fitHeight).observe(document.body);
+// measure the panel itself: documentElement.scrollHeight is never below the frame's own height, so it only grows
+let lastH = 0;
+function fitHeight() {
+  const h = Math.ceil(wrap.getBoundingClientRect().bottom) + 6;
+  if (Math.abs(h - lastH) > 1) { lastH = h; send("streamlit:setFrameHeight", {height: h}); }
+}
+new ResizeObserver(fitHeight).observe(wrap);
 window.addEventListener("load", fitHeight);
 
 // ---- target display: finger numbers, next key, upcoming strip ----
