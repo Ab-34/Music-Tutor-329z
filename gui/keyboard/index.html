@@ -11,7 +11,7 @@
   button { font-size:14px; padding:6px 12px; border-radius:8px; border:1px solid #ccc; background:#fff; cursor:pointer; }
   button.primary { background:var(--hit); color:#fff; border-color:var(--hit); }
   button:disabled { opacity:.45; cursor:default; }
-  #status { font-size:13px; color:var(--ink2); }
+  #status { font-size:13px; color:var(--ink2); flex-basis:100%; }
   #status.rec { color: var(--rec); font-weight:600; }
   #keys { position:relative; height:150px; user-select:none; }
   .w { position:absolute; top:0; width:46px; height:146px; background:var(--white); border:1px solid #bbb;
@@ -42,7 +42,7 @@
     <button id="listen" style="display:none">▶ Listen</button>
     <label style="font-size:13px"><input type="checkbox" id="countin"> count-in</label>
     <span class="vol" id="volwrap" style="display:none">backing <input type="range" id="vol" min="0" max="100" value="60" style="width:70px"></span>
-    <span id="status">Click here, then press Start take. Keys: A S D F G H J K L ; ' (white), W E T Y U O P (black)</span>
+    <span id="status">Press Start take, then play. White keys: A S D F G H J K L ; '  Black: W E T Y U O P</span>
   </div>
   <div id="strip"></div>
   <div id="keys"></div>
@@ -61,7 +61,7 @@ window.addEventListener("message", (ev) => {
   }
 });
 send("streamlit:componentReady", {apiVersion: 1});
-send("streamlit:setFrameHeight", {height: 245});
+send("streamlit:setFrameHeight", {height: 260});
 
 // ---- keyboard layout: physical key codes, so the layout works on any keyboard language ----
 const WHITE = [["KeyA",60,"C4"],["KeyS",62,"D4"],["KeyD",64,"E4"],["KeyF",65,"F4"],["KeyG",67,"G4"],["KeyH",69,"A4"],
@@ -131,33 +131,54 @@ const wrap = document.getElementById("wrap");
 wrap.addEventListener("keydown", (e) => { const p = CODE2PITCH[e.code]; if (p === undefined) return;
   e.preventDefault(); if (e.repeat) return; press(p); });
 wrap.addEventListener("keyup", (e) => { const p = CODE2PITCH[e.code]; if (p === undefined) return; e.preventDefault(); release(p); });
+// three modes: idle -> (count-in) -> recording -> idle. Every button works in every mode.
+let mode = "idle", armTimer = null;
+function setMode(m) {
+  mode = m;
+  btnStart.disabled = false;
+  btnStart.textContent = m === "idle" ? "Start take" : "Restart take";
+  btnSubmit.disabled = m !== "recording";
+  btnClear.disabled = m === "idle";
+}
 function arm() {
-  follow = 0; refresh();
+  armTimer = null; follow = 0; refresh();
   armed = true; t0 = null; notes = []; open = {}; armedAt = now();
-  btnStart.disabled = true; btnSubmit.disabled = false; btnClear.disabled = false;
-  setStatus("Recording: play when ready (the take starts at your first note).", true); wrap.focus();
+  setMode("recording");
+  setStatus("● Recording: play when ready", true); wrap.focus();
+}
+function reset() {           // back to idle: no recording, no count-in, no backing
+  if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+  stopAll();
+  Object.keys(open).forEach(p => { noteOff(+p); EL[p] && EL[p].classList.remove("down"); });
+  armed = false; notes = []; t0 = null; open = {}; follow = 0; refresh();
+  setMode("idle");
 }
 const hasBacking = () => !!(args.backing && (args.backing.guitar || args.backing.voice));
 btnStart.onclick = () => {
-  audio(); wrap.focus(); stopAll();
+  audio(); reset(); wrap.focus();
   if (document.getElementById("countin").checked || hasBacking()) {
     const spb = 60 / (args.bpm || 90), n = args.beats || 4, t = audio().currentTime + 0.1;
     for (let i = 0; i < n; i++) click(t + i * spb, i === 0);
     if (hasBacking()) scheduleBacking(t + n * spb);
-    setStatus(hasBacking() ? `Count-in: ${n} clicks, then the backing starts…` : `Count-in: ${n} clicks…`, false);
-    setTimeout(arm, (n * spb + 0.1) * 1000 - 60);
+    setMode("countin");
+    setStatus(`Count-in: ${n} clicks…`, false);
+    armTimer = setTimeout(arm, (n * spb + 0.1) * 1000 - 60);
   } else arm();
 };
-btnClear.onclick = () => { stopAll(); notes = []; t0 = null; open = {}; follow = 0; refresh();
-  setStatus("Cleared: press Start take again for the backing, or just play (the take starts at your first note).", true); wrap.focus(); };
+btnClear.onclick = () => { reset(); setStatus("Cleared. Press Start take to try again.", false); wrap.focus(); };
 btnSubmit.onclick = () => {
-  stopAll();
+  if (mode !== "recording") return;
   Object.keys(open).forEach(p => release(+p));
-  armed = false; btnStart.disabled = false; btnSubmit.disabled = true; btnClear.disabled = true;
-  const dur = armedAt ? now() - armedAt : 0;
-  send("streamlit:setComponentValue", {value: {notes, duration_s: +dur.toFixed(2), nonce: Date.now()}, dataType: "json"});
-  setStatus(`Submitted ${notes.length} notes.`, false);
+  const taken = notes.slice(), dur = armedAt ? now() - armedAt : 0;
+  reset();
+  send("streamlit:setComponentValue", {value: {notes: taken, duration_s: +dur.toFixed(2), nonce: Date.now()}, dataType: "json"});
+  setStatus(`Submitted ${taken.length} notes.`, false);
 };
+
+// ---- frame height follows the content (the bar can wrap on narrow windows) ----
+function fitHeight() { send("streamlit:setFrameHeight", {height: document.documentElement.scrollHeight + 4}); }
+new ResizeObserver(fitHeight).observe(document.body);
+window.addEventListener("load", fitHeight);
 
 // ---- target display: finger numbers, next key, upcoming strip ----
 let follow = 0;
@@ -181,6 +202,7 @@ function refresh() {
   const up = T.slice(follow, follow + 10).map((r, i) => {
     const txt = `${KEYLABEL[r[0]] || "?"}` + (args.fingers && r[3] ? `<sub>${r[3]}</sub>` : "");
     return i === 0 ? `<span class="now">${txt}</span>` : txt; }).join(" · ");
+  setTimeout(() => typeof fitHeight === "function" && fitHeight(), 0);
   strip.innerHTML = `<b>Next keys${args.fingers ? " (finger numbers: 1 = thumb … 5 = little finger, suggested)" : ""}:</b> ` + up;
 }
 
