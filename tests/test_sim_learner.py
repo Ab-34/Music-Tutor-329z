@@ -1,0 +1,107 @@
+"""The feedback-responsive simulated learner (eval/sim/learner.py); no network."""
+import copy
+
+from eval.sim.learner import PARAMS, Feedback, FeedbackLearner
+
+CHUNK = {"scope": 1, "level": "full"}
+WHOLE = {"scope": "whole", "level": "full"}
+
+
+def L(level="intermediate", seed=0, **params):
+    return FeedbackLearner(level, seed, params=dict(PARAMS, **params))
+
+
+def test_play_is_deterministic():
+    a, b = L(), L()
+    na, ea = a.play(CHUNK)
+    nb, eb = b.play(CHUNK)
+    assert [(n.pitch, n.onset) for n in na] == [(n.pitch, n.onset) for n in nb] and ea == eb
+
+
+def test_perfect_reliability_plays_clean_and_scores_100():
+    x = L()
+    x.r_full = [1.0] * len(x.r_full)
+    x.r_slow = [1.0] * len(x.r_slow)
+    _, errs = x.play(WHOLE)
+    assert errs == [] and x.true_score() == 100
+
+
+def test_slow_level_uses_slow_reliability():
+    x = L()
+    x.r_full = [0.0] * len(x.r_full)        # hopeless at full tempo, perfect slowly
+    x.r_slow = [1.0] * len(x.r_slow)
+    assert x.play({"scope": 1, "level": "intermediate"})[1] == []
+    assert x.play(CHUNK)[1] != []
+
+
+def _gain(x, a, flag=True, probe=None):
+    before = x.true_score(assignment=probe or a)
+    _, errs = x.play(a)
+    x.update(a, errs, Feedback([e["time"] for e in errs] if flag else []))
+    return x.true_score(assignment=probe or a) - before
+
+
+def test_chunk_practice_gains_more_per_attempt_than_whole():
+    chunk_gain = _gain(L(), CHUNK, probe=CHUNK)
+    whole_gain = _gain(L(), WHOLE, probe=CHUNK)          # same chunk, measured the same way
+    assert chunk_gain > whole_gain
+
+
+def test_targeted_beats_untargeted():
+    assert _gain(L(), CHUNK, flag=True) > _gain(L(), CHUNK, flag=False)
+
+
+def test_false_flag_takes_budget_and_gives_nothing():
+    x, y = L(), L()
+    _, errs = x.play(CHUNK)
+    y.play(CHUNK)
+    real = [e["time"] for e in errs]
+    x.update(CHUNK, errs, Feedback(real))
+    tr = y.update(CHUNK, errs, Feedback(real + [5.9, 6.4, 7.0]))   # flags with no mistake near them
+    assert tr["false_flags"] >= 1
+    assert sum(y.r_full) < sum(x.r_full)
+
+
+def test_slow_practice_transfers_partly_to_full_tempo():
+    x = L()
+    a = {"scope": 1, "level": "intermediate"}
+    f0, s0 = sum(x.r_full), sum(x.r_slow)
+    _, errs = x.play(a)
+    x.update(a, errs, Feedback([e["time"] for e in errs]))
+    assert 0 < sum(x.r_full) - f0 < sum(x.r_slow) - s0 + 1e-9
+
+
+def test_repeating_the_same_tip_wears_out():
+    x, y = L(), L()
+    _, errs = x.play(CHUNK)
+    y.play(CHUNK)
+    fl = [e["time"] for e in errs]
+    for _ in range(3):
+        x.update(CHUNK, errs, Feedback(fl, "note_names"))
+    for k in ("note_names", "pattern", "interval"):
+        y.update(CHUNK, errs, Feedback(fl, k))
+    assert sum(y.r_full) > sum(x.r_full)
+
+
+def test_forgetting_lowers_reliability_less_after_spaced_practice():
+    x = L()
+    for _ in range(3):
+        _gain(x, CHUNK)
+    before = x.true_score(assignment=CHUNK)
+    x.session_break()
+    dropped_once = before - x.true_score(assignment=CHUNK)
+    assert dropped_once > 0
+    # a second session on the same chunk: the next break loses less of that session's gain
+    for _ in range(3):
+        _gain(x, CHUNK)
+    s1 = copy.deepcopy(x._session_start[0])
+    gain2 = sum(x.r_full) - sum(s1)
+    x.session_break()
+    kept2 = sum(x.r_full) - sum(s1)
+    assert gain2 > 0 and kept2 / gain2 > 1 - PARAMS["FORGET"] / 2 - 1e-9
+
+
+def test_overload_cuts_the_budget():
+    tr_s = L("struggling").update(WHOLE, [], Feedback())
+    tr_n = L("nearly_there").update(WHOLE, [], Feedback())
+    assert tr_s["load"] > 1 and tr_s["budget"] < tr_n["budget"]

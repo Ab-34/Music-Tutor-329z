@@ -219,6 +219,28 @@ class TutorSession:
     result: dict | None = None
     trace: list[dict] = field(default_factory=list)
     memory_root: Path | None = None
+    memory_window: int | None = None      # evals: the agent sees only the last k attempts (None = all)
+
+    @property
+    def visible_history(self) -> list[dict]:
+        """The attempts the agent may see. Saving always keeps the full history; only what the agent reads is
+        windowed (eval/sim memory ablation). In-progress refresher/drill bookkeeping stays visible."""
+        hist = self.progress.get("history", [])
+        if self.memory_window is None:
+            return hist
+        return hist[-self.memory_window:] if self.memory_window > 0 else []
+
+    def _recurring(self) -> list[dict]:
+        if self.memory_window is None:
+            return memory.read(self.learner, self.piece.name, root=self.memory_root)
+        counts: dict[tuple, dict] = {}
+        for h in self.visible_history:
+            for m in h.get("mistakes") or []:
+                key = (m["type"], m.get("pitch"), round(float(m["time"]), 1))
+                e = counts.setdefault(key, {"type": m["type"], "pitch": m.get("pitch"),
+                                            "note": self.piece.where(float(m["time"])), "count": 0})
+                e["count"] += 1
+        return list(counts.values())
 
     @property
     def is_audio(self) -> bool:
@@ -236,12 +258,11 @@ class TutorSession:
                 "notes": notes_to_text(t.notes), "recording_kind": "audio" if self.is_audio else "MIDI (exact)"}
 
     def _mastery(self) -> list[dict]:
-        return M.mastery(self.progress.get("history", []), self.piece)
+        return M.mastery(self.visible_history, self.piece)
 
     def get_learner_history(self):
-        hist = self.progress.get("history", [])
-        recurring = sorted(memory.read(self.learner, self.piece.name, root=self.memory_root),
-                           key=lambda e: -e["count"])[:6]
+        hist = self.visible_history
+        recurring = sorted(self._recurring(), key=lambda e: -e["count"])[:6]
         rt = self.progress.get("return_to")
         dr = self.progress.get("drill_return")
         st = self.stuck
@@ -265,7 +286,7 @@ class TutorSession:
 
     @property
     def stuck(self):
-        return M.stuck(self.progress.get("history", []), self.piece)
+        return M.stuck(self.visible_history, self.piece)
 
     def _drill_run(self):
         for h in reversed(self.progress.get("history", [])):
@@ -405,7 +426,8 @@ def current_assignment(learner: str, piece: Piece | None = None, memory_root: Pa
 
 
 def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_event=None,
-                   max_turns: int = 16, save: bool = True, memory_root: Path | None = None) -> dict:
+                   max_turns: int = 16, save: bool = True, memory_root: Path | None = None,
+                   memory_window: int | None = None, intro_note: str = "") -> dict:
     """memory_root: keep this learner's progress, mistakes and transcripts in that folder (default memory_store/
     and runs/tutor_sessions/). The scenario harness gives every tree node its own folder."""
     import time
@@ -414,9 +436,11 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
     progress = memory.read_progress(learner, piece.name, root=memory_root)
     tx_root = Path(memory_root) / "sessions" if memory_root is not None else None
     assignment = progress.get("assignment") or dict(FIRST_ASSIGNMENT)
-    s = TutorSession(learner, recording, piece, assignment, progress, memory_root=memory_root)
+    s = TutorSession(learner, recording, piece, assignment, progress, memory_root=memory_root,
+                     memory_window=memory_window)
     messages = [{"role": "system", "content": SYSTEM},
-                {"role": "user", "content": f"Learner: {learner}. Their assignment: "
+                {"role": "user", "content": (f"{intro_note} " if intro_note else "") + f"Learner: {learner}. "
+                                            "Their assignment: "
                                             f"{describe_assignment(piece, assignment)}. "
                                             f"They just sent a {'recording' if s.is_audio else 'MIDI take'}. "
                                             "Listen, decide, and call finish_turn."}]
