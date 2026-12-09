@@ -364,3 +364,24 @@ reproduces all 677 recorded attempts exactly:
 
 The report states which alignment each result uses. MIDI seeds 0–2 vs held-out seeds 3–5 differ in alignment as
 well as in seeds, so they are not pooled.
+
+## Amendment: agent v2 outcome (2026-12-09)
+
+Agent v2 (a principles-based prompt in place of v1's band table, same tools) was developed on seed 0 only: MIDI,
+new alignment, one intermediate and one struggling lesson. Rule agreed in advance: run held-out seeds 3–5 only if
+the last revision beats rules on the development seed.
+
+| System | Intermediate final | Struggling final |
+|---|---|---|
+| Rules | 88.0 | 63.6 |
+| v2 round 1 | 76.1 (said "learned" at 76) | 51.0 |
+| v2 round 2: record every real mistake, drill only recurring spots, stricter "learned" | 83.6 (said "learned" at 83.6) | 61.3 |
+| Oracle | 92.0 | 91.6 |
+
+Round 2 doesn't beat rules, so the held-out runs were skipped. It is reported as a negative development result:
+giving the LLM more freedom over scheduling made learning outcomes worse in this simulator. Diagnosis:
+- it under-recorded mistakes;
+- it spent attempts on drills, which are cheap in time but count as a full attempt;
+- it declared the piece learned on take scores that ran ahead of true skill.
+
+Data: `runs/sim/v2_dev/rev1`, `rev2`; prompt in `eval/sim/prompt_v2.py`.
