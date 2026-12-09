@@ -347,3 +347,20 @@ mean weakening (1), which the plateau check depends on.
 
 **Step 2 of the plan** (refactoring `rondo_learner.py`'s mistake generator into a shared helper) was dropped. The
 new learner has its own sampler, so the old learner and its tests are untouched.
+
+## Amendment: alignment versions (2026-12-09)
+
+Testing the audio path showed the alignment's time map came from the overall note spans, so a single stray note
+skewed it. On a perfect piano take transcribed by Basic Pitch, that produced 36 fake "timing" mistakes; on MIDI takes
+it inflated mistake counts by about 0.4 per take. `align()` now tries several starting maps and refits without
+outliers. Its mean |found − true| mistakes per take drops from 0.395 to 0.050 over 645 recorded MIDI attempts. This
+is the product default (`TUTOR_ALIGN=v1`).
+
+Decision (user, option 2): runs already started stay on the old alignment, kept as `TUTOR_ALIGN=v0`, which
+reproduces all 677 recorded attempts exactly:
+- **v0:** the MIDI main runs on seeds 0–2 (all seven systems) and the 26 scenarios with their responses and the
+  judge (Q4/Q5).
+- **v1:** the audio condition, and agent v2's development and held-out runs (seeds 3–5, every system re-run there).
+
+The report states which alignment each result uses. MIDI seeds 0–2 vs held-out seeds 3–5 differ in alignment as
+well as in seeds, so they are not pooled.

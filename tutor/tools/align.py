@@ -70,11 +70,54 @@ def _fit(ref, perf, pairs, fallback):
     return float(a), float(b)
 
 
-def align(ref: list[Note], perf: list[Note], match_tol: float = 0.3) -> Alignment:
+def _robust_fit(ref, perf, pairs, fallback):
+    """Least-squares fit, then refit without pairs whose residual is > 3x the median residual (wrong same-pitch
+    matches in repetitive passages would otherwise skew the map)."""
+    a, b = _fit(ref, perf, pairs, fallback)
+    if len(pairs) < 6:
+        return a, b
+    res = np.array([abs(perf[j].onset - (a * ref[i].onset + b)) for i, j in pairs])
+    keep = [p for p, r in zip(pairs, res) if r <= max(3 * float(np.median(res)), 0.02)]
+    return _fit(ref, perf, keep, (a, b)) if len(keep) >= 4 else (a, b)
+
+
+def _refine(ref, perf, a, b, match_tol):
+    for tol in (match_tol * 2, match_tol, match_tol / 2):  # coarse match -> fit, then refine
+        a, b = _robust_fit(ref, perf, _greedy_match(ref, perf, a, b, tol), (a, b))
+    pairs = _greedy_match(ref, perf, a, b, match_tol)
+    resid = float(np.median([abs(perf[j].onset - (a * ref[i].onset + b)) for i, j in pairs])) if pairs else 9.0
+    return a, b, pairs, resid
+
+
+def _align_v0(ref: list[Note], perf: list[Note], match_tol: float = 0.3) -> Alignment:
+    """The original single-start alignment (before 2026-12-09). Kept so the MIDI eval runs started with it stay
+    comparable: select with TUTOR_ALIGN=v0."""
     a, b = _initial_map(ref, perf)
     for tol in (match_tol * 2, match_tol):  # coarse match -> fit, then refine
         a, b = _fit(ref, perf, _greedy_match(ref, perf, a, b, tol), (a, b))
     pairs = _greedy_match(ref, perf, a, b, match_tol)
+    mr = {i for i, _ in pairs}
+    mp = {j for _, j in pairs}
+    return Alignment(sorted(pairs), [i for i in range(len(ref)) if i not in mr],
+                     [j for j in range(len(perf)) if j not in mp], float(a), float(b))
+
+
+def align(ref: list[Note], perf: list[Note], match_tol: float = 0.3) -> Alignment:
+    """Best of several starting maps (overall spans, identity, first onsets): a stray note at the start or end of a
+    transcription stretches the span-based guess, so the others guard against it. Ties keep the span-based one."""
+    import os
+    if os.environ.get("TUTOR_ALIGN", "v1") == "v0":
+        return _align_v0(ref, perf, match_tol)
+    starts = [_initial_map(ref, perf), (1.0, 0.0)]
+    if ref and perf:
+        starts.append((1.0, min(n.onset for n in perf) - min(n.onset for n in ref)))
+    best = None
+    for a0, b0 in starts:
+        a, b, pairs, resid = _refine(ref, perf, a0, b0, match_tol)
+        key = (len(pairs), -round(resid, 3))
+        if best is None or key > best[0]:
+            best = (key, a, b, pairs)
+    _, a, b, pairs = best
     mr = {i for i, _ in pairs}
     mp = {j for _, j in pairs}
     return Alignment(
