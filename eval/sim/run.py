@@ -143,7 +143,7 @@ def run_lesson(system_name: str, level: str, seed: int, root: Path = OUT, sessio
     if write and not stopped:
         with path.open("a") as f:
             f.write(json.dumps({"summary": summary}) + "\n")
-    return {"summary": summary, "rows": rows, "path": str(path)}
+    return {"summary": summary, "rows": rows, "path": str(path), "learner": learner, "next_assignment": a}
 
 
 def estimate(system: str, n_lessons: int) -> float:

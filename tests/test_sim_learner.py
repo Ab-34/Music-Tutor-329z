@@ -117,3 +117,26 @@ def test_overload_cuts_the_budget():
     tr_s = L("struggling").update(WHOLE, [], Feedback())
     tr_n = L("nearly_there").update(WHOLE, [], Feedback())
     assert tr_s["load"] > 1 and tr_s["budget"] < tr_n["budget"]
+
+
+def test_a_note_once_pointed_out_keeps_improving_without_new_flags():
+    x, y = L(), L()
+    _, errs = x.play(CHUNK)
+    y.play(CHUNK)
+    assert errs
+    i = errs[0]["melody_idx"]
+    x.update(CHUNK, errs, Feedback([errs[0]["time"]]))     # told once
+    y.update(CHUNK, errs, Feedback())                      # never told
+    assert i in x.known and i not in y.known
+    for _ in range(40):
+        x.update(CHUNK, [], Feedback())
+        y.update(CHUNK, [], Feedback())
+    reach = PARAMS["NO_FEEDBACK_REACH"]
+    assert x.r_full[i] > y.r0_full[i] + reach * (1 - y.r0_full[i]) >= y.r_full[i] - 1e-9
+
+
+def test_drilled_notes_count_as_known():
+    x = L()
+    a = {"scope": 1, "level": "full", "drill": {"type": "dotted"}}
+    x.update(a, [], Feedback())
+    assert x.known

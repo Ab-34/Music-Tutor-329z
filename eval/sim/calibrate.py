@@ -74,13 +74,16 @@ def main() -> None:
         c = checks(LM.PARAMS)
         print(json.dumps({"params": LM.PARAMS, "levels": LM.LEVELS, "checks": c}, indent=1, default=float))
         return
-    grid = {"BUDGET": [16, 20, 24], "CAPACITY_SCALE": [0.8, 1.0, 1.3], "NO_FEEDBACK_REACH": [0.4, 0.6]}
+    grid = {"BUDGET": [12, 16, 20, 24], "CAPACITY_SCALE": [0.8, 1.0], "NO_FEEDBACK_REACH": [0.4, 0.6]}
+    combos = [dict(LM.PARAMS, **dict(zip(grid, vals))) for vals in itertools.product(*grid.values())]
+    from multiprocessing import Pool
+    with Pool(min(8, len(combos))) as pool:
+        results = pool.map(checks, combos)
     best = []
-    for vals in itertools.product(*grid.values()):
-        p = dict(LM.PARAMS, **dict(zip(grid, vals)))
-        c = checks(p)
+    for p, c in zip(combos, results):
+        vals = {k: p[k] for k in grid}
         best.append((miss(c), vals, {k: round(v, 1) for k, v in c.items() if isinstance(v, float)}))
-        print(f"{miss(c):.2f} {dict(zip(grid, vals))} {best[-1][2]}", flush=True)
+        print(f"{miss(c):.2f} {vals} {best[-1][2]}", flush=True)
     best.sort(key=lambda x: x[0])
     print("best:", best[:3])
 

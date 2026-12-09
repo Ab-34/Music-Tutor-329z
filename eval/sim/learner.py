@@ -14,8 +14,8 @@ hands out a fixed *attention budget* (spec C1):
   - a drill that fits the mistake type at a note multiplies what its share yields by DRILL_FIT (DRILL_MISFIT if
     it doesn't); the same kind of tip at the same note again yields REPEAT_DECAY**k (attention spent, less learnt);
   - a passage too dense for the learner's level (load > 1) cuts the budget by 1/load^2;
-  - gain = share * (ceiling - reliability) (diminishing returns); the ceiling is 1 for a correctly flagged note; otherwise
-    the note closes only NO_FEEDBACK_REACH of its starting gap (knowledge of results); slow practice carries TEMPO_TRANSFER over to full tempo.
+  - gain = share * (ceiling - reliability) (diminishing returns); the ceiling is 1 for a note the tutor has ever correctly flagged
+    or drilled ('known'); otherwise it closes only NO_FEEDBACK_REACH of its starting gap (knowledge of results); slow practice carries TEMPO_TRANSFER over to full tempo.
 PARAMS are calibrated once by eval/sim/calibrate.py and then frozen (FROZEN = True).
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ from tutor.lesson import Piece, Target, rondo_piece
 from tutor.notes import Note
 
 PARAMS = {
-    "BUDGET": 3.0,             # reliability units handed out per attempt
+    "BUDGET": 20.0,            # reliability units handed out per attempt
     "TARGET_BOOST": 3.0,       # weight of a correctly flagged note
     "DRILL_FIT": 1.5,          # drill matches the note's mistake type
     "DRILL_MISFIT": 0.5,       # drill doesn't
@@ -38,7 +38,7 @@ PARAMS = {
     "FORGET": 0.6,             # share of a session's gain lost at a break (for a note practised in 1 session)
     "WEAK_RELAPSE": 0.3,       # extra loss at a break for the learner's fixed weak notes
     "CAPACITY_SCALE": 1.0,     # multiplies every level's capacity (notes/s x notes) for overload
-    "NO_FEEDBACK_REACH": 0.5,  # without a flag, a note closes at most this share of its starting gap to perfect
+    "NO_FEEDBACK_REACH": 0.6,  # without a flag, a note closes at most this share of its starting gap to perfect
 }
 FROZEN = False
 
@@ -131,6 +131,7 @@ class FeedbackLearner:
                 self.r_full[i] = min(self.r_full[i], lv["weak_r"])
                 self.r_slow[i] = min(self.r_slow[i], 1 - (1 - lv["weak_r"]) * self.params["SLOW_EASE"])
         self.r0_full, self.r0_slow = list(self.r_full), list(self.r_slow)   # starting point (feedback-free reach)
+        self.known: set[int] = set()       # notes the tutor has correctly flagged (or drilled) at some point
         self.session = 0
         self.attempt = 0
         self.reps: dict[str, int] = {}
@@ -216,6 +217,8 @@ class FeedbackLearner:
                 false_flags += 1
         drill = assignment.get("drill")
         drill_idx = set(scope_idx) if drill else set()
+        # once a tutor has correctly pointed a note out (or drilled it), the learner knows it's a trouble spot
+        self.known |= matched | drill_idx
         # w: how the budget is shared (attention); eff: how much of a note's share turns into learning
         w, eff = {}, {}
         for i in scope_idx:
@@ -237,7 +240,7 @@ class FeedbackLearner:
         for i, wi in w.items():
             share = budget * wi * eff[i] / total_w if total_w else 0.0
             # knowledge of results (Salmoni et al. 1984): without a flag a note only gets part of the way
-            reach = 1.0 if i in matched else P["NO_FEEDBACK_REACH"]
+            reach = 1.0 if i in self.known else P["NO_FEEDBACK_REACH"]
             top_f = self.r0_full[i] + reach * (1 - self.r0_full[i])
             top_s = self.r0_slow[i] + reach * (1 - self.r0_slow[i])
             gain = lambda r, sh, top: min(1.0, sh) * max(0.0, top - r)
