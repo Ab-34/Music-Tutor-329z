@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st  # noqa: E402
 
 nav = st.navigation({
-    "Tutor": [st.Page("views/tutor.py", title="Learn the Rondo", icon="🎹", default=True)],
+    "Tutor": [st.Page("views/tutor.py", title="Learn the Rondo", icon="🎹", default=True),
+              st.Page("views/study.py", title="Human study", icon="🧪")],
     "Developer": [
         st.Page("views/assess.py", title="Assess (one system)", icon="🔎"),
         st.Page("views/eval.py", title="Eval runs", icon="📊"),
