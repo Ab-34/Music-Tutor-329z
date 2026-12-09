@@ -399,7 +399,7 @@ def scorecard(tab: dict, agent: str = "agent_mall") -> dict:
                 diffs = []
                 for seed in range(100):
                     x, y = per.get(f"{agent}|{lv}|{seed}"), per.get(f"{b}|{lv}|{seed}")
-                    if not x or not y:
+                    if not x or not y or m not in x or m not in y:
                         continue
                     va, vb = (caps.get(m) if v[m] is None else v[m] for v in (x, y))
                     if va is None or vb is None:
