@@ -27,7 +27,7 @@ def test_take_gets_a_proposal_and_accept_changes_the_state(app):
     at.text_area(key="studio_fb").input("too fast for me")
     at = at.run()
     assert not at.exception
-    assert "How well do you think you played" in _md(at) and "Your take" not in _md(at)   # rate before results
+    assert "How much do you feel your understanding" in _md(at) and "Your take" not in _md(at)   # rate before results
     at.radio(key=[r.key for r in at.radio if r.key.startswith("studio_rate:")][0]).set_value(5)
     at.button(key="studio_rate_save").click()
     at = at.run()

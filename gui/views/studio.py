@@ -102,10 +102,14 @@ kb_key = f"studio_kb:{learner}:{piece.name}:{kind}:{len(data['takes'])}:{len(dat
 need_rating = store.unrated(data)
 take = None
 if need_rating is not None:
-    # rate first, before seeing the score or the tutor's reply, so the rating is your own judgement
+    # rate first, before seeing the score or the tutor's reply: the rating is about what the tutoring so far did for
+    # you, not about this take's feedback
     with st.container(border=True):
-        st.markdown("#### How well do you think you played that take?")
-        r = st.radio("1 = not at all, 10 = I nailed it", list(range(1, 11)), index=None, horizontal=True,
+        since = "your previous take" if need_rating > 0 else "before you started"
+        st.markdown("#### How much do you feel your understanding of this piece has improved?")
+        st.caption(f"Since {since}: how well you now know how it goes, where your fingers go, and what to fix. "
+                   "Not how this one take sounded.")
+        r = st.radio("1 = not at all, 10 = a lot", list(range(1, 11)), index=None, horizontal=True,
                      key=f"studio_rate:{learner}:{need_rating}")
         if st.button("Save rating", key="studio_rate_save", type="primary"):
             if r is None:
@@ -168,7 +172,7 @@ if mode == "simple":
     pt = [t for t in data["takes"] if t["kind"] == "practice"]
     if pt:
         with st.expander(f"History ({len(pt)} practice takes)"):
-            st.dataframe([{"take": i + 1, "your rating": t.get("rating"), "feedback": t.get("feedback")}
+            st.dataframe([{"take": i + 1, "felt improvement": t.get("rating"), "feedback": t.get("feedback")}
                           for i, t in enumerate(pt)][::-1], hide_index=True)
     if st.button("Forget this tutor's history for this song", key="studio_forget"):
         store.save(learner, piece, {"state": store.normalize(piece, None), "turns": [], "pending": None,

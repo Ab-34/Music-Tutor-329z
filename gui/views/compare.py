@@ -58,7 +58,7 @@ def chart(data: dict, title: str, ytitle: str, yrange, xtitle: str):
                                                               line=dict(color="#ffffff", width=2)),
             customdata=[[p[2]["kind"], p[2]["score"], p[2].get("rating")] for p in pts],
             hovertemplate=NAME[mode] + " · take %{x} (%{customdata[0]})<br>score %{customdata[1]} · "
-                                       "your rating %{customdata[2]}<extra></extra>"))
+                                       "felt improvement %{customdata[2]}<extra></extra>"))
     fig.update_layout(title=dict(text=title, font=dict(size=15)), height=320, margin=dict(l=10, r=10, t=40, b=10),
                       plot_bgcolor="#ffffff", paper_bgcolor="#ffffff", hovermode="closest",
                       legend=dict(orientation="h", y=1.12, x=1, xanchor="right"), font=dict(color="#191919"))
@@ -78,7 +78,7 @@ with c1:
 with c2:
     rated = series(None, "rating")
     if rated:
-        st.plotly_chart(chart(rated, "How well you think you're playing", "your rating (1–10)", [0, 10.5],
+        st.plotly_chart(chart(rated, "How much you feel your understanding improved", "felt improvement (1–10)", [0, 10.5],
                               "take # (practice and test)"), use_container_width=True)
 
 st.subheader("Summary")
@@ -92,11 +92,12 @@ for mode in store.MODES:
     rows.append({"tutor": NAME[mode], "takes": len(takes), "test takes": len(tests),
                  "first test": tests[0] if tests else None, "last test": tests[-1] if tests else None,
                  "test change": (tests[-1] - tests[0]) if len(tests) > 1 else None,
-                 "first rating": ratings[0] if ratings else None, "last rating": ratings[-1] if ratings else None,
-                 "mean rating": round(sum(ratings) / len(ratings), 1) if ratings else None})
+                 "mean felt improvement": round(sum(ratings) / len(ratings), 1) if ratings else None,
+                 "felt improvement, last 5": round(sum(ratings[-5:]) / len(ratings[-5:]), 1) if ratings else None,
+                 "total felt improvement": sum(ratings) if ratings else None})
 st.dataframe(rows, hide_index=True)
 
 with st.expander("Every take (table view)"):
     st.dataframe([{"tutor": NAME[t["mode"]], "song": t["piece"], "time": tk["t"], "kind": tk["kind"],
-                   "score": tk["score"], "real mistakes": tk.get("n_real_mistakes"), "your rating": tk.get("rating"),
+                   "score": tk["score"], "real mistakes": tk.get("n_real_mistakes"), "felt improvement": tk.get("rating"),
                    "feedback": tk.get("feedback")} for t in tracks for tk in t["takes"]], hide_index=True)

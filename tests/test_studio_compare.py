@@ -83,7 +83,7 @@ def test_simple_mode_rate_first_then_feedback(env):
     _take(at, default_state)
     at = at.run()
     assert not at.exception
-    assert "How well do you think you played" in _md(at) and "Tutor" not in [e.value for e in at.markdown][-1:]
+    assert "How much do you feel your understanding" in _md(at) and "Tutor" not in [e.value for e in at.markdown][-1:]
     at.radio(key=[r.key for r in at.radio if r.key.startswith("studio_rate:")][0]).set_value(6)
     at.button(key="studio_rate_save").click()
     at = at.run()
