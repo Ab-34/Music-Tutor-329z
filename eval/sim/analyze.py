@@ -108,6 +108,8 @@ def lesson_metrics(rows: list[dict], summary: dict, fixed_time: float | None = N
         "auc": statistics.mean(c[1:]) if len(c) > 1 else None,
         "premature": sum(1 for r in rows if r["action"]["declared_done"] and r["true_after"] < MASTERY),
         "precision": tp / fl if fl else None, "recall": tp / tr if tr else None,
+        "wrong_corrections": fl - tp,                          # notes the learner was told were wrong but weren't
+        "wrong_per_attempt": (fl - tp) / len(rows) if rows else None,
         "wasted": sum(1 for r in rows if r["true_after"] <= r["true_before"] + 0.5),
         "recovery": statistics.mean(rec) if rec else None,
         "attempts": len(rows), "fallbacks": summary.get("fallbacks", 0),
@@ -342,7 +344,7 @@ def plot_decision_mix(data: dict, out: Path) -> Path:
 def write_csv(tab: dict, out: Path) -> Path:
     p = out / "metrics.csv"
     metrics = ["final", "at16", "at_time", "auc", "steps_to_mastery", "time_to_mastery_min", "premature",
-               "precision", "recall", "wasted", "recovery", "fallbacks", "cost", "cost_per_point"]
+               "precision", "recall", "wrong_corrections", "wrong_per_attempt", "wasted", "recovery", "fallbacks", "cost", "cost_per_point"]
     with p.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["level", "system", "mastered"] + [f"{m}_{x}" for m in metrics for x in ("mean", "ci")])
@@ -363,11 +365,12 @@ def write_md(tab: dict, ver: dict, out: Path) -> Path:
     for lv, d in tab["by_level"].items():
         lines += [f"## {lv.replace('_', ' ')}", "",
                   "| system | final | AUC | @16 | @time | steps to mastery | mastered | min to mastery | precision | "
-                  "recall | premature | recovery | $ |", "|" + "---|" * 13]
+                  "recall | wrong corrections | premature | recovery | $ |", "|" + "---|" * 14]
         for s, r in d.items():
             lines.append(f"| {LABEL[s]} | {f(r['final'])} | {f(r['auc'])} | {f(r['at16'])} | {f(r['at_time'])} | "
                          f"{f(r['steps_to_mastery'])} | {r['mastered']} | {f(r['time_to_mastery_min'])} | "
-                         f"{f(r['precision'], 2)} | {f(r['recall'], 2)} | {f(r['premature'])} | {f(r['recovery'])} | "
+                         f"{f(r['precision'], 2)} | {f(r['recall'], 2)} | {f(r['wrong_corrections'])} | "
+                         f"{f(r['premature'])} | {f(r['recovery'])} | "
                          f"{f(r['cost'], 2)} |")
         lines.append("")
         if lv in ver:
@@ -385,6 +388,7 @@ def write_md(tab: dict, ver: dict, out: Path) -> Path:
 
 HIGHER_BETTER = {"final": True, "auc": True, "at16": True, "at_time": True, "precision": True,
                  "steps_to_mastery": False, "time_to_mastery_min": False, "premature": False, "wasted": False,
+                 "wrong_corrections": False,
                  "recovery": False}
 
 

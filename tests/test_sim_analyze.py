@@ -83,3 +83,9 @@ def test_scorecard_is_seed_paired_and_direction_aware():
     assert card["final"]["rules"] == "win (3/3)"
     assert card["steps_to_mastery"]["rules"] == "loss (0/3)"        # never mastered = the cap, worse than 10
     assert card["premature"]["rules"] == "win (3/3)"                # fewer premature finishes is better
+
+
+def test_wrong_corrections_count_flags_without_a_real_mistake():
+    rows = [row(1, 0, 0, flagged=[1.0, 5.0, 7.0], truth=[1.05]), row(2, 0, 0, flagged=[2.0], truth=[2.0])]
+    m = A.lesson_metrics(rows, {})
+    assert m["wrong_corrections"] == 2 and m["wrong_per_attempt"] == 1.0
