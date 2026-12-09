@@ -40,7 +40,7 @@ PARAMS = {
     "CAPACITY_SCALE": 1.0,     # multiplies every level's capacity (notes/s x notes) for overload
     "NO_FEEDBACK_REACH": 0.6,  # without a flag, a note closes at most this share of its starting gap to perfect
 }
-FROZEN = False
+FROZEN = True   # calibrated 2026-12-09 (eval/sim/calibration.json); changing PARAMS means re-running every system
 
 # per level: base mistake chance per note (scaled by local difficulty), capacity, weak notes per chunk,
 # starting reliability of a weak note

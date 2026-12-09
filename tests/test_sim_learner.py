@@ -143,3 +143,11 @@ def test_drilled_notes_count_as_known():
     a = {"scope": 1, "level": "full", "drill": {"type": "dotted"}}
     x.update(a, [], Feedback())
     assert x.known
+
+
+def test_params_are_frozen_at_the_recorded_calibration():
+    import json
+    from pathlib import Path
+    from eval.sim import learner as LM
+    rec = json.loads((Path(LM.__file__).parent / "calibration.json").read_text())
+    assert LM.FROZEN and LM.PARAMS == rec["params"] and LM.LEVELS == rec["levels"]

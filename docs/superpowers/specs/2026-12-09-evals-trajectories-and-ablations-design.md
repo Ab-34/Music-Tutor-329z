@@ -311,3 +311,39 @@ The report names the single-labeler limitation.
 - **Agent failures** (tool loop not finishing): the lesson repeats the same assignment and logs a fallback, as
   `run_lessons.py` does. The fallback rate is reported.
 - **The key is shared with a teammate.** `TUTOR_BUDGET_USD=120` leaves about $30 on the key.
+
+## Amendments after calibration (2026-12-09, approved before any paid run)
+
+Calibration exposed four places where the C1/C2 rules as written would have given unrealistic or self-defeating
+behaviour. Each change applies identically to every system. `PARAMS` were frozen afterwards (`FROZEN = True`,
+recorded in `eval/sim/calibration.json`, guarded by a test).
+
+1. **No-feedback reach (`NO_FEEDBACK_REACH = 0.6`).** A note the tutor has never correctly flagged can close only
+   60% of its starting gap to perfect. Without this, repeating the whole piece with no feedback at all reached
+   95+, contradicting knowledge-of-results findings (Salmoni et al. 1984).
+2. **Known trouble spots.** Once a note has been correctly flagged, or practised inside a drill, the learner knows
+   it is a trouble spot: later practice on it isn't capped by (1), even in takes where it isn't flagged again.
+   Without this, slow drills, which produce clean takes, taught almost nothing, so the model penalized good
+   pedagogy.
+3. **Smooth saturation.** A note's gain is `(1 − e^(−share)) · (ceiling − reliability)` instead of
+   `min(1, share) · (1 − reliability)`. At the calibrated budget, the hard cap made `REPEAT_DECAY`, `DRILL_FIT`
+   and `DRILL_MISFIT` have no effect on chunk practice.
+4. **The oracle flags this take's true mistakes,** not every note under 0.8 reliability. Weak notes played
+   correctly in a take would otherwise count as false flags against the upper bound.
+
+**Calibrated values:** `BUDGET = 24`, `CAPACITY_SCALE = 1.0`, `NO_FEEDBACK_REACH = 0.6`; the other parameters are
+as in C1. Level bases: 0.01 / 0.05 / 0.25, weak-note reliability 0.8 / 0.45 / 0.15.
+
+| Check | Target | Result |
+|---|---|---|
+| Starting score: nearly there / intermediate / struggling | ~80 / ~40 / ~15 | 78.6 / 39.9 / 18.4 |
+| One whole-piece attempt | +3 to +8 | +4.2 |
+| Repeating the whole piece with no feedback, intermediate, 32 attempts | 60–70 | 69.9 |
+| Oracle at the lowest level | ≥ 85 | 92.0 |
+| One flagged chunk attempt | +22 to +38 | **+13.7 (missed; reported as is)** |
+
+The chunk check misses because one attempt can only fully fix the mistakes visible in that take. Raising it would
+mean weakening (1), which the plateau check depends on.
+
+**Step 2 of the plan** (refactoring `rondo_learner.py`'s mistake generator into a shared helper) was dropped. The
+new learner has its own sampler, so the old learner and its tests are untouched.
