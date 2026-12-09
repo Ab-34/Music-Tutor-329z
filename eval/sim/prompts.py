@@ -52,3 +52,18 @@ PARSER_SCHEMA = {
     },
     "required": ["next_scope", "next_level", "drill_type", "drill_bar", "drill_beat", "mistakes", "tip_kind", "done"],
 }
+
+PLAN_SYSTEM = f"""You are a piano tutor planning a whole course of practice in advance. A self-taught learner is learning
+the opening of Mozart's Rondo alla Turca, right hand only (pickup + bars 1-8, 2/4 time, 90 bpm at full tempo). You
+hear their first attempt at the whole excerpt (notes below), and then you will NOT hear them again: write the
+full plan now. The course is 4 practice sessions of 8 attempts (32 attempts in all, with a break of a few days
+between sessions); this first attempt is attempt 1, so plan attempts 2-32.
+
+Each step assigns:
+- scope: "whole", or a 2-bar chunk: 0 = pickup + bars 1-2, 1 = bars 3-4, 2 = bars 5-6, 3 = bars 7-8
+- level: "beginner" (fewer notes, 60 bpm), "intermediate" (all notes, 60 bpm), "full" (all notes, 90 bpm)
+- optionally drill_type, one of {list(DRILLS)} (for spot / pause_before also give drill_bar and drill_beat)
+The goal is the whole excerpt at full level by the end. You may end the plan early if you think 31 steps aren't
+needed.
+Reply with JSON only: {{"plan": [{{"scope": "...", "level": "...", "drill_type": null, "drill_bar": null,
+"drill_beat": null}}, ...], "feedback": "2-4 sentences to the learner about this first attempt"}}"""

@@ -332,3 +332,56 @@ class AgentTutor:
                       res["decision"] == "piece_learned", res["decision"], res.get("reason", ""), cost,
                       extra={"score": (res.get("rubric") or {}).get("total"), "transcript": res.get("transcript"),
                              "tools": [t.get("tool") for t in res.get("trace", []) if t.get("tool")]})
+
+
+class LLMPlanTutor:
+    """Open loop: ONE LLM call per lesson, on the first take, writes the whole plan; afterwards the plan is followed
+    blindly and per-attempt corrections come from the rules' alignment with template feedback."""
+    name = "llm_plan"
+
+    def start(self, lesson_id: str) -> None:
+        self.plan, self.problems = None, []
+
+    def _make_plan(self, ctx: Ctx) -> tuple[list[dict], str, float]:
+        from tutor import llm
+        from eval.sim.prompts import PLAN_SYSTEM
+        user = f"Assignment notes: {score_text(ctx)}\nWhat they played: {take_text(ctx)}"
+        resp = llm.chat([{"role": "system", "content": PLAN_SYSTEM}, {"role": "user", "content": user}],
+                        tag="sim_plan", max_tokens=12000, response_format={"type": "json_object"})
+        d = _json_of(llm.text_of(resp))
+        return validate_plan(ctx, d.get("plan") or [], self.problems), str(d.get("feedback", "")), resp["cost_usd"]
+
+    def decide(self, ctx: Ctx) -> Action:
+        errs, r = aligned(ctx)
+        cost, fb = 0.0, template_feedback(ctx, errs, r)
+        if getattr(self, "plan", None) is None:
+            self.problems = []
+            self.plan, fb_llm, cost = self._make_plan(ctx)
+            fb = fb_llm or fb
+        k = ctx.attempt                     # plan[k] is the assignment after attempt k (0-based)
+        if k >= len(self.plan):
+            return Action(dict(ctx.assignment), piece_times(ctx, errs), "note_names", fb, True, "plan_done",
+                          "end of plan", cost, extra={"score": r.total})
+        nxt = self.plan[k]
+        return Action(nxt, piece_times(ctx, errs), "note_names", fb, False, "drill" if nxt.get("drill") else "plan",
+                      f"plan step {k + 1}/{len(self.plan)}", cost,
+                      error="; ".join(self.problems) if k == 0 and self.problems else None,
+                      extra={"score": r.total, **({"plan_len": len(self.plan)} if k == 0 else {})})
+
+
+def validate_plan(ctx: Ctx, steps: list, problems: list) -> list[dict]:
+    """Each step -> a valid assignment; an invalid step repeats the previous valid one (noted in problems)."""
+    out, prev = [], {"scope": "whole", "level": "full"}
+    for i, st in enumerate(steps[:31]):
+        try:
+            a = parse_action(ctx, {"next_scope": str(st.get("scope", "")), "next_level": st.get("level"),
+                                   "drill_type": st.get("drill_type"), "drill_bar": st.get("drill_bar"),
+                                   "drill_beat": st.get("drill_beat"), "mistakes": [], "tip_kind": "note_names",
+                                   "done": False})
+            if a.error:
+                raise ValueError(a.error)
+            prev = a.next_assignment
+        except Exception as e:
+            problems.append(f"step {i + 2}: {e}")
+        out.append(dict(prev))
+    return out

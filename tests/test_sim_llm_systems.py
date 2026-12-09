@@ -111,3 +111,19 @@ def test_runner_survives_a_crashing_system(tmp_path):
             raise RuntimeError("boom")
     res = run_lesson("boom", "intermediate", 0, root=tmp_path, sessions=1, per_session=2, system=Boom())
     assert all(r["action"]["error"] for r in res["rows"]) and res["summary"]["fallbacks"] == 2
+
+
+def test_llm_plan_calls_once_and_follows_the_plan(monkeypatch, tmp_path):
+    plan = {"plan": [{"scope": "0", "level": "beginner"}, {"scope": "9", "level": "full"},       # bad chunk
+                     {"scope": "1", "level": "full", "drill_type": "dotted"}], "feedback": "hi"}
+    chat, calls = fake_chat([json.dumps(plan)])
+    monkeypatch.setattr("tutor.llm.chat", chat)
+    res = run_lesson("llm_plan", "intermediate", 0, root=tmp_path, sessions=2, per_session=4)
+    rows = res["rows"]
+    assert len(calls) == 1
+    nxt = [r["action"]["next_assignment"] for r in rows]
+    assert nxt[0] == {"scope": 0, "level": "beginner"}
+    assert nxt[1] == {"scope": 0, "level": "beginner"}                     # invalid step repeats the last valid
+    assert nxt[2] == {"scope": 1, "level": "full", "drill": {"type": "dotted"}}
+    assert len(rows) == 4 and rows[-1]["action"]["declared_done"]          # plan of 3 steps, then it ends
+    assert rows[0]["action"]["error"] and "step 3" in rows[0]["action"]["error"]

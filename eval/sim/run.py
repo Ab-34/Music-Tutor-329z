@@ -30,7 +30,8 @@ SESSIONS, PER_SESSION = 4, 8
 RESET_S = 3.0          # seconds to get ready between attempts
 FREE = {"rules", "oracle", "repeat_whole"}
 COST_TAGS = {"workflow": ["sim_workflow"], "single_llm": ["sim_single", "sim_parser"],
-             "agent_mall": ["tutor"], "agent_m5": ["tutor"], "agent_m0": ["tutor"], "agent_v2": ["tutor"]}
+             "agent_mall": ["tutor"], "agent_m5": ["tutor"], "agent_m0": ["tutor"], "agent_v2": ["tutor"],
+             "llm_plan": ["sim_plan"]}
 ROOTS = {"midi": OUT, "audio": OUT / "audio"}
 
 
@@ -56,6 +57,8 @@ def make_system(name: str, **kw):
         return P.WorkflowTutor()
     if name == "single_llm":
         return P.SingleLLMTutor()
+    if name == "llm_plan":
+        return P.LLMPlanTutor()
     if name == "agent_v2":
         return P.AgentTutor(None, prompt="v2", **kw)
     if name.startswith("agent_m"):
@@ -167,7 +170,7 @@ def estimate(system: str, n_lessons: int) -> float:
     """Upper bound: mean ledger cost per call for the system's tags x calls per attempt x the attempt cap."""
     if system in FREE:
         return 0.0
-    calls_per_attempt = {"workflow": 1, "single_llm": 2}.get(system, 8)
+    calls_per_attempt = {"workflow": 1, "single_llm": 2, "llm_plan": 1 / 32}.get(system, 8)
     rows = [r for r in llm.read_ledger() if r.get("tag") in COST_TAGS[system] and r.get("cost_usd")]
     per_call = sum(r["cost_usd"] for r in rows) / len(rows) if rows else 0.013
     return round(per_call * calls_per_attempt * SESSIONS * PER_SESSION * n_lessons, 2)

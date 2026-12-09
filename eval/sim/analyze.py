@@ -20,13 +20,14 @@ CAP = SESSIONS * PER_SESSION
 MASTERY = 85
 BEAT = 2 / 3                 # seconds of piece time per beat (90 bpm)
 T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
-SYSTEMS = ["agent_v2", "agent_mall", "agent_m5", "agent_m0", "single_llm", "workflow", "rules", "oracle"]
-BASELINES = ["single_llm", "workflow", "rules"]
+SYSTEMS = ["agent_v2", "agent_mall", "agent_m5", "agent_m0", "single_llm", "llm_plan", "workflow", "rules", "oracle"]
+BASELINES = ["single_llm", "llm_plan", "workflow", "rules"]
 LABEL = {"agent_v2": "Agent v2", "agent_mall": "Agent (full memory)", "agent_m5": "Agent (last 5)", "agent_m0": "Agent (no memory)",
-         "single_llm": "Single LLM", "workflow": "LLM workflow", "rules": "Rules", "oracle": "Oracle"}
+         "single_llm": "Single LLM", "llm_plan": "LLM plan (open loop)", "workflow": "LLM workflow", "rules": "Rules", "oracle": "Oracle"}
 # fixed entity -> colour (dataviz reference palette, categorical slots in order; oracle is a neutral reference)
 COLOR = {"agent_mall": "#257de0", "rules": "#f47230", "single_llm": "#00b894", "workflow": "#f2a600",
-         "agent_m5": "#ee7fac", "agent_m0": "#008a17", "agent_v2": "#6a4ce2", "oracle": "#8a8a8a"}
+         "agent_m5": "#ee7fac", "agent_m0": "#008a17", "agent_v2": "#6a4ce2", "llm_plan": "#ec4647",
+         "oracle": "#8a8a8a"}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
 
@@ -455,7 +456,8 @@ def main() -> None:
                                                   "scorecard": cards}, indent=1))
     write_scorecard({k: v for k, v in cards.items() if v}, out)
     present = [s for s in SYSTEMS if any(k[0] == s for k in data)]
-    main_sys = [s for s in ["agent_v2", "agent_mall", "single_llm", "workflow", "rules", "oracle"] if s in present]
+    main_sys = [s for s in ["agent_v2", "agent_mall", "single_llm", "llm_plan", "workflow", "rules", "oracle"]
+                if s in present]
     mem_sys = [s for s in ["agent_mall", "agent_m5", "agent_m0", "rules"] if s in present]
     made = [plot_learning(data, out, main_sys, "1_learning_curves_steps"),
             plot_learning(data, out, main_sys, "2_learning_curves_time", x="time"),
