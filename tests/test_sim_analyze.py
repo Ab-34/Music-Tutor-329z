@@ -62,3 +62,13 @@ def test_end_to_end_on_free_runs(tmp_path, monkeypatch):
     out.mkdir()
     assert A.plot_learning(data, out, ["rules", "oracle"], "t").exists()
     assert A.write_md(tab, A.verdicts(tab["per_lesson"]), out).read_text().startswith("# Simulated")
+
+
+def test_replay_reproduces_a_rerun_at_base_params(tmp_path):
+    from eval.sim.run import run_lesson
+    from eval.sim.sensitivity import variants
+    live = run_lesson("rules", "struggling", 0, root=tmp_path, sessions=2, per_session=4)
+    rep = run_lesson("rules", "struggling", 0, write=False, sessions=2, per_session=4, replay=live["rows"])
+    assert [r["true_after"] for r in rep["rows"]] == [r["true_after"] for r in live["rows"]]
+    names = [n for n, _ in variants()]
+    assert names[0] == "base" and len(names) == 1 + 2 * (len(names) - 1) // 2
