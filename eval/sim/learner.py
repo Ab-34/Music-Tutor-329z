@@ -14,7 +14,7 @@ hands out a fixed *attention budget* (spec C1):
   - a drill that fits the mistake type at a note multiplies what its share yields by DRILL_FIT (DRILL_MISFIT if
     it doesn't); the same kind of tip at the same note again yields REPEAT_DECAY**k (attention spent, less learnt);
   - a passage too dense for the learner's level (load > 1) cuts the budget by 1/load^2;
-  - gain = share * (ceiling - reliability) (diminishing returns); the ceiling is 1 for a note the tutor has ever correctly flagged
+  - gain = (1 - exp(-share)) * (ceiling - reliability) (diminishing returns); the ceiling is 1 for a note the tutor has ever correctly flagged
     or drilled ('known'); otherwise it closes only NO_FEEDBACK_REACH of its starting gap (knowledge of results); slow practice carries TEMPO_TRANSFER over to full tempo.
 PARAMS are calibrated once by eval/sim/calibrate.py and then frozen (FROZEN = True).
 """
@@ -28,7 +28,7 @@ from tutor.lesson import Piece, Target, rondo_piece
 from tutor.notes import Note
 
 PARAMS = {
-    "BUDGET": 20.0,            # reliability units handed out per attempt
+    "BUDGET": 24.0,            # reliability units handed out per attempt
     "TARGET_BOOST": 3.0,       # weight of a correctly flagged note
     "DRILL_FIT": 1.5,          # drill matches the note's mistake type
     "DRILL_MISFIT": 0.5,       # drill doesn't
@@ -243,7 +243,7 @@ class FeedbackLearner:
             reach = 1.0 if i in self.known else P["NO_FEEDBACK_REACH"]
             top_f = self.r0_full[i] + reach * (1 - self.r0_full[i])
             top_s = self.r0_slow[i] + reach * (1 - self.r0_slow[i])
-            gain = lambda r, sh, top: min(1.0, sh) * max(0.0, top - r)
+            gain = lambda r, sh, top: (1 - math.exp(-sh)) * max(0.0, top - r)    # smooth saturation
             if slow:
                 self.r_slow[i] += gain(self.r_slow[i], share, top_s)
                 self.r_full[i] += gain(self.r_full[i], share * P["TEMPO_TRANSFER"], top_f)
@@ -256,6 +256,9 @@ class FeedbackLearner:
         self.attempt += 1
         return {"matched_flags": len(matched), "false_flags": false_flags, "missed_mistakes": len(wrong) - len(matched),
                 "load": round(ld, 2), "budget": round(budget, 3)}
+
+    def _practised_ids(self) -> set[int]:
+        return {i for i, n in enumerate(self.practised_sessions) if n}
 
     def session_break(self) -> None:
         P = self.params

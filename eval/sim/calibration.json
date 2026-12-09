@@ -1,6 +1,6 @@
 {
  "params": {
-  "BUDGET": 20.0,
+  "BUDGET": 24.0,
   "TARGET_BOOST": 3.0,
   "DRILL_FIT": 1.5,
   "DRILL_MISFIT": 0.5,
@@ -33,14 +33,14 @@
   }
  },
  "checks": {
-  "chunk_gain": 16.284166666666668,
-  "whole_gain": 3.9666666666666686,
-  "plateau": 68.94,
-  "oracle_min": 92.05,
+  "chunk_gain": 13.687500000000002,
+  "whole_gain": 4.180000000000002,
+  "plateau": 69.90666666666667,
+  "oracle_min": 92.0,
   "oracle": {
-   "nearly_there": 93.40333333333334,
-   "intermediate": 92.05,
-   "struggling": 96.22333333333333
+   "nearly_there": 92.80666666666667,
+   "intermediate": 92.0,
+   "struggling": 94.81
   },
   "start_nearly_there": 78.58333333333333,
   "start_intermediate": 39.946666666666665,

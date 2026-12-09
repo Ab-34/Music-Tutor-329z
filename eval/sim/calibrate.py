@@ -74,7 +74,7 @@ def main() -> None:
         c = checks(LM.PARAMS)
         print(json.dumps({"params": LM.PARAMS, "levels": LM.LEVELS, "checks": c}, indent=1, default=float))
         return
-    grid = {"BUDGET": [12, 16, 20, 24], "CAPACITY_SCALE": [0.8, 1.0], "NO_FEEDBACK_REACH": [0.4, 0.6]}
+    grid = {"BUDGET": [8, 12, 16, 24, 32], "NO_FEEDBACK_REACH": [0.5, 0.6, 0.7]}
     combos = [dict(LM.PARAMS, **dict(zip(grid, vals))) for vals in itertools.product(*grid.values())]
     from multiprocessing import Pool
     with Pool(min(8, len(combos))) as pool:

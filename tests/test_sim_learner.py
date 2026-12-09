@@ -8,6 +8,7 @@ WHOLE = {"scope": "whole", "level": "full"}
 
 
 def L(level="intermediate", seed=0, **params):
+    params.setdefault("BUDGET", 3.0)     # mechanism tests: a small budget keeps every effect visible
     return FeedbackLearner(level, seed, params=dict(PARAMS, **params))
 
 
@@ -101,16 +102,18 @@ def test_forgetting_lowers_reliability_less_after_spaced_practice():
         _gain(x, CHUNK)
     before = x.true_score(assignment=CHUNK)
     x.session_break()
-    dropped_once = before - x.true_score(assignment=CHUNK)
-    assert dropped_once > 0
-    # a second session on the same chunk: the next break loses less of that session's gain
+    assert before - x.true_score(assignment=CHUNK) > 0
+    # second session on the same chunk: each (non-weak) practised note keeps 1 - FORGET/3 of that session's gain
     for _ in range(3):
         _gain(x, CHUNK)
-    s1 = copy.deepcopy(x._session_start[0])
-    gain2 = sum(x.r_full) - sum(s1)
+    s1, now = list(x._session_start[0]), list(x.r_full)
     x.session_break()
-    kept2 = sum(x.r_full) - sum(s1)
-    assert gain2 > 0 and kept2 / gain2 > 1 - PARAMS["FORGET"] / 2 - 1e-9
+    idx = [i for i in x._practised_ids() if i not in x.weak and now[i] - s1[i] > 1e-6]
+    assert idx
+    for i in idx:
+        kept = (x.r_full[i] - s1[i]) / (now[i] - s1[i])
+        assert abs(kept - (1 - PARAMS["FORGET"] / (1 + x.practised_sessions[i]))) < 1e-6
+        assert x.practised_sessions[i] == 2
 
 
 def test_overload_cuts_the_budget():
