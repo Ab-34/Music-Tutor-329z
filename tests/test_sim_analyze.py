@@ -72,3 +72,14 @@ def test_replay_reproduces_a_rerun_at_base_params(tmp_path):
     assert [r["true_after"] for r in rep["rows"]] == [r["true_after"] for r in live["rows"]]
     names = [n for n, _ in variants()]
     assert names[0] == "base" and len(names) == 1 + 2 * (len(names) - 1) // 2
+
+
+def test_scorecard_is_seed_paired_and_direction_aware():
+    per = {}
+    for seed, (a, b) in enumerate([(80, 70), (85, 60), (75, 74)]):
+        per[f"agent_mall|intermediate|{seed}"] = {"final": a, "auc": a, "steps_to_mastery": None, "premature": 0}
+        per[f"rules|intermediate|{seed}"] = {"final": b, "auc": b, "steps_to_mastery": 10, "premature": 1}
+    card = A.scorecard({"per_lesson": per})["intermediate"]
+    assert card["final"]["rules"] == "win (3/3)"
+    assert card["steps_to_mastery"]["rules"] == "loss (0/3)"        # never mastered = the cap, worse than 10
+    assert card["premature"]["rules"] == "win (3/3)"                # fewer premature finishes is better

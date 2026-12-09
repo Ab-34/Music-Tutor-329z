@@ -300,9 +300,10 @@ DRILL_TYPES = set(_DRILLS)
 class AgentTutor:
     """The real tutor agent (tutor/tutor_agent.run_tutor_turn) with its memory windowed to the last k attempts."""
 
-    def __init__(self, memory_window: int | None, root: Path | None = None):
+    def __init__(self, memory_window: int | None, root: Path | None = None, prompt: str = "v1"):
         self.memory_window = memory_window
-        self.name = f"agent_m{'all' if memory_window is None else memory_window}"
+        self.prompt = prompt
+        self.name = "agent_v2" if prompt == "v2" else f"agent_m{'all' if memory_window is None else memory_window}"
         self.root = root
 
     def start(self, lesson_id: str) -> None:
@@ -316,8 +317,11 @@ class AgentTutor:
     def decide(self, ctx: Ctx) -> Action:
         from eval.sim.prompts import BREAK_NOTE
         from tutor.tutor_agent import run_tutor_turn
+        system_prompt = None
+        if self.prompt == "v2":
+            from eval.sim.prompt_v2 import SYSTEM_V2 as system_prompt
         res = run_tutor_turn(self.learner, str(ctx.take_path), ctx.piece, save=True, memory_root=self.mem,
-                             memory_window=self.memory_window,
+                             memory_window=self.memory_window, system_prompt=system_prompt,
                              intro_note=BREAK_NOTE if ctx.new_session and ctx.session else "")
         cost = res["usage"]["cost_usd"]
         if res.get("error") or not res.get("decision"):

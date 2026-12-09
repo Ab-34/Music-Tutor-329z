@@ -20,13 +20,13 @@ CAP = SESSIONS * PER_SESSION
 MASTERY = 85
 BEAT = 2 / 3                 # seconds of piece time per beat (90 bpm)
 T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
-SYSTEMS = ["agent_mall", "agent_m5", "agent_m0", "single_llm", "workflow", "rules", "oracle"]
+SYSTEMS = ["agent_v2", "agent_mall", "agent_m5", "agent_m0", "single_llm", "workflow", "rules", "oracle"]
 BASELINES = ["single_llm", "workflow", "rules"]
-LABEL = {"agent_mall": "Agent (full memory)", "agent_m5": "Agent (last 5)", "agent_m0": "Agent (no memory)",
+LABEL = {"agent_v2": "Agent v2", "agent_mall": "Agent (full memory)", "agent_m5": "Agent (last 5)", "agent_m0": "Agent (no memory)",
          "single_llm": "Single LLM", "workflow": "LLM workflow", "rules": "Rules", "oracle": "Oracle"}
 # fixed entity -> colour (dataviz reference palette, categorical slots in order; oracle is a neutral reference)
 COLOR = {"agent_mall": "#257de0", "rules": "#f47230", "single_llm": "#00b894", "workflow": "#f2a600",
-         "agent_m5": "#ee7fac", "agent_m0": "#008a17", "oracle": "#8a8a8a"}
+         "agent_m5": "#ee7fac", "agent_m0": "#008a17", "agent_v2": "#6a4ce2", "oracle": "#8a8a8a"}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
 
@@ -155,15 +155,15 @@ def table(data: dict) -> dict:
             "fixed_time_s": ft}
 
 
-def verdicts(per_lesson: dict, agent: str = "agent_mall") -> dict:
+def verdicts(per_lesson: dict, agent: str = "agent_mall", seeds=range(10)) -> dict:
     """Seed-paired comparison of `agent` vs each baseline, per level, with the fixed success criterion."""
     out = {}
     for lv in LEVELS:
-        for b in BASELINES + ["agent_m5", "agent_m0", "oracle"]:
+        for b in BASELINES + ["agent_mall", "agent_m5", "agent_m0", "oracle"]:
             if b == agent:
                 continue
             pairs = []
-            for seed in range(10):
+            for seed in seeds:
                 a, x = per_lesson.get(f"{agent}|{lv}|{seed}"), per_lesson.get(f"{b}|{lv}|{seed}")
                 if a and x:
                     pairs.append((a["final"] - x["final"], a["auc"] - x["auc"]))
@@ -381,15 +381,77 @@ def write_md(tab: dict, ver: dict, out: Path) -> Path:
     return p
 
 
+# ---- scorecard (B): every metric, agent vs each baseline, win / tie / loss -------------------------------------------
+
+HIGHER_BETTER = {"final": True, "auc": True, "at16": True, "at_time": True, "precision": True,
+                 "steps_to_mastery": False, "time_to_mastery_min": False, "premature": False, "wasted": False,
+                 "recovery": False}
+
+
+def scorecard(tab: dict, agent: str = "agent_mall") -> dict:
+    """{level: {metric: {baseline: "win"|"tie"|"loss" (+ "k/n")}}}, seed-paired like the success criterion: win if the
+    agent is better on every paired seed, loss if worse on every one. Mastery not reached counts as the cap."""
+    per, out = tab["per_lesson"], {}
+    caps = {"steps_to_mastery": CAP + 1, "time_to_mastery_min": 10 ** 6}
+    for lv in LEVELS:
+        for m, hb in HIGHER_BETTER.items():
+            for b in BASELINES + (["agent_mall"] if agent != "agent_mall" else []):
+                diffs = []
+                for seed in range(100):
+                    x, y = per.get(f"{agent}|{lv}|{seed}"), per.get(f"{b}|{lv}|{seed}")
+                    if not x or not y:
+                        continue
+                    va, vb = (caps.get(m) if v[m] is None else v[m] for v in (x, y))
+                    if va is None or vb is None:
+                        continue
+                    diffs.append((va - vb) if hb else (vb - va))          # > 0 means the agent is better
+                if not diffs:
+                    continue
+                k = sum(d > 0 for d in diffs)
+                v = "win" if k == len(diffs) else "loss" if all(d < 0 for d in diffs) else "tie"
+                out.setdefault(lv, {}).setdefault(m, {})[b] = f"{v} ({k}/{len(diffs)})"
+    return out
+
+
+def write_scorecard(cards: dict[str, dict], out: Path) -> Path:
+    lines = ["# Scorecard: agent vs baselines", "",
+             "Seed-paired: win = agent better on every paired seed, loss = worse on every one; (k/n) = seeds where "
+             "the agent is better. Mastery not reached counts as the cap.", ""]
+    for name, card in cards.items():
+        lines += [f"## {name}", ""]
+        for lv, ms in card.items():
+            bases = sorted({b for v in ms.values() for b in v}, key=lambda b: SYSTEMS.index(b))
+            lines += [f"### {lv.replace('_', ' ')}", "", "| metric | " + " | ".join(LABEL[b] for b in bases) + " |",
+                      "|---" * (len(bases) + 1) + "|"]
+            for m, v in ms.items():
+                lines.append(f"| {m} | " + " | ".join(v.get(b, "–") for b in bases) + " |")
+            lines.append("")
+    p = out / "scorecard.md"
+    p.write_text("\n".join(lines))
+    return p
+
+
 def main() -> None:
-    data = load()
-    out = OUT / "report"
+    import argparse
+    from eval.sim.run import ROOTS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--condition", choices=list(ROOTS), default="midi")
+    ap.add_argument("--seed-start", type=int, default=0)
+    ap.add_argument("--seeds", type=int, default=3)
+    args = ap.parse_args()
+    seeds = set(range(args.seed_start, args.seed_start + args.seeds))
+    data = {k: v for k, v in load(ROOTS[args.condition]).items() if k[2] in seeds}
+    out = OUT / "report" / f"{args.condition}_seeds{min(seeds)}-{max(seeds)}"
     out.mkdir(parents=True, exist_ok=True)
     tab = table(data)
-    ver = verdicts(tab["per_lesson"])
-    (out / "summary.json").write_text(json.dumps({"table": tab, "verdicts": ver}, indent=1))
+    ver = verdicts(tab["per_lesson"], seeds=seeds)
+    ver2 = verdicts(tab["per_lesson"], agent="agent_v2", seeds=seeds)
+    cards = {"Agent (full memory)": scorecard(tab), "Agent v2": scorecard(tab, "agent_v2")}
+    (out / "summary.json").write_text(json.dumps({"table": tab, "verdicts": ver, "verdicts_v2": ver2,
+                                                  "scorecard": cards}, indent=1))
+    write_scorecard({k: v for k, v in cards.items() if v}, out)
     present = [s for s in SYSTEMS if any(k[0] == s for k in data)]
-    main_sys = [s for s in ["agent_mall", "single_llm", "workflow", "rules", "oracle"] if s in present]
+    main_sys = [s for s in ["agent_v2", "agent_mall", "single_llm", "workflow", "rules", "oracle"] if s in present]
     mem_sys = [s for s in ["agent_mall", "agent_m5", "agent_m0", "rules"] if s in present]
     made = [plot_learning(data, out, main_sys, "1_learning_curves_steps"),
             plot_learning(data, out, main_sys, "2_learning_curves_time", x="time"),

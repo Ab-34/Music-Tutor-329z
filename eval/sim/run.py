@@ -30,7 +30,18 @@ SESSIONS, PER_SESSION = 4, 8
 RESET_S = 3.0          # seconds to get ready between attempts
 FREE = {"rules", "oracle", "repeat_whole"}
 COST_TAGS = {"workflow": ["sim_workflow"], "single_llm": ["sim_single", "sim_parser"],
-             "agent_mall": ["tutor"], "agent_m5": ["tutor"], "agent_m0": ["tutor"]}
+             "agent_mall": ["tutor"], "agent_m5": ["tutor"], "agent_m0": ["tutor"], "agent_v2": ["tutor"]}
+ROOTS = {"midi": OUT, "audio": OUT / "audio"}
+
+
+def hear(take, d: Path, k: int) -> tuple[Path, list]:
+    """Audio condition: render the take to a WAV (FluidSynth piano when SOUNDFONT is set) and transcribe it with
+    Basic Pitch at default thresholds: what a system without its own transcription tools hears."""
+    from tutor.tools.synth import synthesize, write_wav
+    from tutor.tools.transcribe import transcribe
+    wav = d / f"take{k}.wav"
+    write_wav(synthesize(take), wav)
+    return wav, transcribe(wav, backend="basic_pitch")
 
 
 def make_system(name: str, **kw):
@@ -45,6 +56,8 @@ def make_system(name: str, **kw):
         return P.WorkflowTutor()
     if name == "single_llm":
         return P.SingleLLMTutor()
+    if name == "agent_v2":
+        return P.AgentTutor(None, prompt="v2", **kw)
     if name.startswith("agent_m"):
         k = name.removeprefix("agent_m")
         return P.AgentTutor(None if k == "all" else int(k), **kw)
@@ -64,7 +77,7 @@ def finished(path: Path) -> bool:
 
 def run_lesson(system_name: str, level: str, seed: int, root: Path = OUT, sessions: int = SESSIONS,
                per_session: int = PER_SESSION, params: dict | None = None, system=None,
-               replay: list[dict] | None = None, write: bool = True) -> dict:
+               replay: list[dict] | None = None, write: bool = True, condition: str = "midi") -> dict:
     """One lesson. `replay`: recorded rows whose actions are reused instead of asking the system (sensitivity)."""
     piece = rondo_piece()
     learner = FeedbackLearner(level, seed, piece, **({"params": params} if params else {}))
@@ -77,7 +90,7 @@ def run_lesson(system_name: str, level: str, seed: int, root: Path = OUT, sessio
     a = {"scope": "whole", "level": "full"}
     stopped, k, t_practice = None, 0, 0.0
     if hasattr(system, "start"):
-        system.start(f"sim_{system_name}_{level}_s{seed}")
+        system.start(f"sim_{system_name}_{level}_s{seed}" + ("" if condition == "midi" else f"_{condition}"))
     with tempfile.TemporaryDirectory() as d:
         for s in range(sessions):
             if s > 0:
@@ -85,10 +98,13 @@ def run_lesson(system_name: str, level: str, seed: int, root: Path = OUT, sessio
             for j in range(per_session):
                 tgt = assignment_target(piece, a)
                 take, true_errs = learner.play(a, tgt)
-                p = Path(d) / f"take{k}.mid"
-                save_midi(take, p)
-                errs = find_errors(tgt.notes, take)
-                take_score = rubric.score(tgt.notes, errs, take, tgt.bar_beat).total
+                if condition == "audio" and replay is None:
+                    p, heard = hear(take, Path(d), k)            # systems see the transcription, not the MIDI
+                else:
+                    p, heard = Path(d) / f"take{k}.mid", take
+                    save_midi(take, p)
+                errs = find_errors(tgt.notes, heard)
+                take_score = rubric.score(tgt.notes, errs, heard, tgt.bar_beat).total
                 before = learner.true_score()
                 if replay is not None:
                     if k >= len(replay):
@@ -97,7 +113,7 @@ def run_lesson(system_name: str, level: str, seed: int, root: Path = OUT, sessio
                                                                          "declared_done", "raw_decision")})
                 else:
                     from eval.sim.policies import Ctx
-                    ctx = Ctx(piece, a, tgt, take, p, s, j == 0, k, learner, true_errs, hist)
+                    ctx = Ctx(piece, a, tgt, heard, p, s, j == 0, k, learner, true_errs, hist)
                     try:
                         act = system.decide(ctx)
                     except llm.BudgetExceeded as e:
@@ -134,7 +150,8 @@ def run_lesson(system_name: str, level: str, seed: int, root: Path = OUT, sessio
                 break
     if hasattr(system, "finish"):
         system.finish()
-    summary = {"system": system_name, "level": level, "seed": seed, "attempts": len(rows), "stopped": stopped,
+    summary = {"system": system_name, "level": level, "seed": seed, "condition": condition, "attempts": len(rows),
+               "stopped": stopped,
                "declared_done": bool(rows) and rows[-1]["action"]["declared_done"],
                "final_true": rows[-1]["true_after"] if rows else learner.true_score(),
                "start_true": rows[0]["true_before"] if rows else None,
@@ -161,11 +178,15 @@ def main() -> None:
     ap.add_argument("--systems", nargs="+", required=True)
     ap.add_argument("--levels", nargs="+", default=LEVELS)
     ap.add_argument("--seeds", type=int, default=3)
+    ap.add_argument("--seed-start", type=int, default=0, help="first seed (held-out seeds for agent v2: 3)")
+    ap.add_argument("--condition", choices=list(ROOTS), default="midi")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="re-run finished lessons")
     args = ap.parse_args()
-    todo = [(s, lv, sd) for s in args.systems for lv in args.levels for sd in range(args.seeds)
-            if args.force or not finished(out_path(s, lv, sd))]
+    root = ROOTS[args.condition]
+    seeds = range(args.seed_start, args.seed_start + args.seeds)
+    todo = [(s, lv, sd) for s in args.systems for lv in args.levels for sd in seeds
+            if args.force or not finished(out_path(s, lv, sd, root))]
     for s in args.systems:
         n = sum(1 for t in todo if t[0] == s)
         print(f"{s:<13} {n} lessons to run, at most ${estimate(s, n):.2f}")
@@ -174,7 +195,7 @@ def main() -> None:
         return
     for s, lv, sd in todo:
         t0 = time.time()
-        res = run_lesson(s, lv, sd)
+        res = run_lesson(s, lv, sd, root=root, condition=args.condition)
         sm = res["summary"]
         print(f"{s:<13} {lv:<13} s{sd}: {sm['attempts']:>2} attempts, true {sm['start_true']} -> {sm['final_true']}, "
               f"done={sm['declared_done']}, ${sm['cost_usd']:.3f}, {time.time() - t0:.0f}s"

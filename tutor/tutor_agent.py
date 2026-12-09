@@ -427,7 +427,7 @@ def current_assignment(learner: str, piece: Piece | None = None, memory_root: Pa
 
 def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_event=None,
                    max_turns: int = 16, save: bool = True, memory_root: Path | None = None,
-                   memory_window: int | None = None, intro_note: str = "") -> dict:
+                   memory_window: int | None = None, intro_note: str = "", system_prompt: str | None = None) -> dict:
     """memory_root: keep this learner's progress, mistakes and transcripts in that folder (default memory_store/
     and runs/tutor_sessions/). The scenario harness gives every tree node its own folder."""
     import time
@@ -438,7 +438,7 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
     assignment = progress.get("assignment") or dict(FIRST_ASSIGNMENT)
     s = TutorSession(learner, recording, piece, assignment, progress, memory_root=memory_root,
                      memory_window=memory_window)
-    messages = [{"role": "system", "content": SYSTEM},
+    messages = [{"role": "system", "content": system_prompt or SYSTEM},
                 {"role": "user", "content": (f"{intro_note} " if intro_note else "") + f"Learner: {learner}. "
                                             "Their assignment: "
                                             f"{describe_assignment(piece, assignment)}. "
