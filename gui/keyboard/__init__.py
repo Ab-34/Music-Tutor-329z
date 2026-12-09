@@ -27,9 +27,15 @@ def _comp():
     return _component
 
 
-def keyboard(key: str, bpm: float = 90, beats: int = 4) -> dict | None:
-    """Render the keyboard. Returns {"notes": [[pitch, onset, offset], ...], "duration_s", "nonce"} after a submit."""
-    return _comp()(bpm=bpm, beats=beats, key=key, default=None)
+def keyboard(key: str, bpm: float = 90, beats: int = 4, target: list | None = None, fingers: bool = False,
+             backing: dict | None = None) -> dict | None:
+    """Render the keyboard. Returns {"notes": [[pitch, onset, offset], ...], "duration_s", "nonce"} after a submit.
+
+    Optional (the practice studio): target = [[pitch, onset_s, offset_s, finger], ...] shows the upcoming keys and a
+    Listen button; fingers=True lights up the next key with its finger number; backing = {"guitar": [[pitches,
+    onset_s, dur_s, chord], ...] | None, "voice": [[pitch, onset_s, offset_s], ...] | None} plays under the take
+    (after a count-in) and under Listen."""
+    return _comp()(bpm=bpm, beats=beats, target=target, fingers=fingers, backing=backing, key=key, default=None)
 
 
 def to_notes(events: list) -> list[Note]:

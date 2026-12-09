@@ -62,7 +62,17 @@ uv pip install -e ".[gui,audio]"     # audio = Basic Pitch transcription, for re
 streamlit run gui/app.py             # opens http://localhost:8501
 ```
 
-**Learn the Rondo** is the app: one page where the tutor agent does everything. You see your current assignment as
+**Practice studio** is the default page. You play one of the 10 song parts on the Mac keyboard (home row A–' = C4–F5,
+W E T Y U O P = black keys). You can also type how it went at any time ("too fast", "I keep losing my place in bar 3",
+"which finger?", "this sounds empty"). The studio agent (`tutor/studio/agent.py`) reads your words, the take's
+analysis and your memory, previews options, and **proposes one of 8 actions**: chunk, speed up, slow down,
+finger numbers (with the next key lit up), backing (strummed guitar chords and a guide voice), tips, restart and
+simplify. You accept it or pick another. Every proposal, the action the agent predicted you would pick, and your
+choice are saved in `memory_store/<name>.studio.json`. Keyboard takes are scored by `tutor/tools/align_keys.py`:
+pitches by sequence alignment, and timing against your local tempo, so tempo drift no longer turns right notes into
+mistakes. Without an API key, a rule-based tutor proposes the action, marked "offline suggestion".
+
+**Learn the Rondo** is the earlier single-piece app: one page where the tutor agent does everything. You see your current assignment as
 piano-key tiles you can listen to. You play it, then **record it in the browser** or upload a `.wav` or `.mid`, and
 send it to the tutor. The agent (`tutor/tutor_agent.py`):
 1. transcribes the recording and checks the transcription
