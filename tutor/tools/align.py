@@ -111,6 +111,23 @@ def align(ref: list[Note], perf: list[Note], match_tol: float = 0.3) -> Alignmen
     starts = [_initial_map(ref, perf), (1.0, 0.0)]
     if ref and perf:
         starts.append((1.0, min(n.onset for n in perf) - min(n.onset for n in ref)))
+    ro, po = sorted(n.onset for n in ref), sorted(n.onset for n in perf)
+    if len(ro) >= 6 and len(po) >= 6:      # speed from the middle of the take, so stray notes at the ends don't count
+        for lo, hi in ((0.1, 0.9), (0.2, 0.8)):
+            r0, r1 = np.quantile(ro, [lo, hi])
+            p0, p1 = np.quantile(po, [lo, hi])
+            if r1 > r0 and 0.5 < (p1 - p0) / (r1 - r0) < 2.0:
+                a = float((p1 - p0) / (r1 - r0))
+                starts.append((a, float(np.median(po) - a * np.median(ro))))
+        a = (po[-3] - po[2]) / (ro[-3] - ro[2]) if ro[-3] > ro[2] else 1.0
+        if 0.5 < a < 2.0:
+            starts.append((float(a), float(po[2] - a * ro[2])))
+    if len(ro) >= 6 and len(po) >= 6:      # grid over playing speed; keep the 3 that already match the most notes
+        grid = []
+        for a in np.arange(0.6, 1.81, 0.02):
+            for b in (po[0] - a * ro[0], float(np.median(po) - a * np.median(ro))):
+                grid.append((len(_greedy_match(ref, perf, float(a), float(b), match_tol / 2)), float(a), float(b)))
+        starts += [(a, b) for _, a, b in sorted(grid, reverse=True)[:3]]
     best = None
     for a0, b0 in starts:
         a, b, pairs, resid = _refine(ref, perf, a0, b0, match_tol)
