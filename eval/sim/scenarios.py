@@ -60,10 +60,8 @@ def classify(rows: list[dict], k: int) -> str | None:
             return "far_off"
         if s < 85:
             return "partway"
-        if s < 100:
-            return "close"
-        return None
-    return "chunk_lesson"
+        return "close"                    # close or clean: is it learned yet?
+    return "chunk_lesson" if a["scope"] != "whole" else None
 
 
 def history_rows(rows: list[dict]) -> list[dict]:
@@ -77,6 +75,14 @@ def history_rows(rows: list[dict]) -> list[dict]:
                     "stuck_spot": None,
                     "mistakes": [{"type": e["type"], "time": e["time"], "pitch": e["pitch"]} for e in r["true_errors"]]})
     return out
+
+
+def snapshot(level: str, seed: int, rows: list[dict], k: int):
+    """The learner right before attempt k (0-based) of a recorded rules lesson, session breaks included."""
+    L = run_lesson("rules", level, seed, write=False, replay=rows[:k])["learner"]
+    while L.session < rows[k]["session"]:        # replay stops before the break that opens attempt k's session
+        L.session_break()
+    return L
 
 
 def build() -> list[dict]:
@@ -106,8 +112,7 @@ def build() -> list[dict]:
     scen = []
     for i, (sit, lv, seed, k) in enumerate(picked):
         rows = data[("rules", lv, seed)]["rows"]
-        snap = run_lesson("rules", lv, seed, write=False, replay=rows[:k]) if k else None
-        L = snap["learner"] if snap else run_lesson("rules", lv, seed, write=False, replay=[])["learner"]
+        L = snapshot(lv, seed, rows, k)
         a = rows[k]["assignment"]
         tgt = assignment_target(piece, a)
         take, true_errs = L.play(a, tgt)
@@ -128,8 +133,8 @@ def build() -> list[dict]:
 def respond_one(sc: dict, system: str) -> dict:
     from eval.sim.policies import AgentTutor, Ctx
     piece = rondo_piece()
-    rows = load()[("rules", sc["level"], sc["seed"])]["rows"][:sc["attempt"] - 1]
-    L = run_lesson("rules", sc["level"], sc["seed"], write=False, replay=rows)["learner"]
+    rows = load()[("rules", sc["level"], sc["seed"])]["rows"]
+    L = snapshot(sc["level"], sc["seed"], rows, sc["attempt"] - 1)
     a = sc["assignment"]
     tgt = assignment_target(piece, a)
     take = [Note(p, on, off) for p, on, off in sc["take"]]

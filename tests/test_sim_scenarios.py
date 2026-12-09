@@ -15,7 +15,8 @@ def test_whole_piece_bands():
     assert classify([r(W, 30)], 0) == "far_off"
     assert classify([r(W, 60)], 0) == "partway"
     assert classify([r(W, 90)], 0) == "close"
-    assert classify([r(W, 100)], 0) is None
+    assert classify([r(W, 100)], 0) == "close"
+    assert classify([r({"scope": "whole", "level": "intermediate"}, 70)], 0) is None
 
 
 def test_stuck_needs_two_earlier_fails_on_the_same_passage():
@@ -39,3 +40,13 @@ def test_history_rows_have_the_agent_fields():
     for k in ("assignment", "score", "band", "decision", "next_assignment", "mistakes", "tip_kind"):
         assert k in h
     assert h["band"] == "simplify" and h["mistakes"][0]["time"] == 1.0
+
+
+def test_snapshot_reproduces_takes_across_a_session_break(tmp_path):
+    from eval.sim import scenarios as S
+    from eval.sim.run import run_lesson
+    rows = run_lesson("rules", "struggling", 0, root=tmp_path)["rows"]       # 4 sessions x 8, as recorded
+    assert rows[8]["new_session"]
+    for k in (0, 7, 8, 9, 16):
+        L = S.snapshot("struggling", 0, rows, k)
+        assert L.play(rows[k]["assignment"])[1] == rows[k]["true_errors"]
