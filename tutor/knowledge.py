@@ -77,4 +77,4 @@ def spot_notes(piece: Piece, at: float) -> dict:
             "shape": shape([m.pitch for m in window]),
             "fast_run": bool(gaps and min(gaps) < FAST),
             "grace_note": bool(n.offset - n.onset < GRACE),
-            "bar_notes": curated(bar)}
+            "bar_notes": curated(bar) if piece.name == "Rondo alla Turca" else {}}   # remarks exist for the Rondo only

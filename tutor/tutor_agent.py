@@ -47,6 +47,11 @@ FIRST_ASSIGNMENT = {"scope": "whole", "level": "full"}
 TRANSCRIPTS = Path(__file__).resolve().parent.parent / "runs" / "tutor_sessions"
 
 
+def level_text(piece: Piece, level: str) -> str:
+    return (LEVEL_TEXT[level].replace("60 bpm", f"{round(piece.slow_bpm)} bpm")
+            .replace("90 bpm", f"{round(piece.bpm)} bpm"))
+
+
 def save_transcript(learner: str, turn: dict, root: Path | None = None) -> Path:
     """One JSON file per turn: runs/tutor_sessions/<learner>/<timestamp>.json (see load_transcripts)."""
     import time
@@ -65,7 +70,7 @@ def load_transcripts(learner: str, root: Path | None = None) -> list[dict]:
 
 def scope_chunk(piece: Piece, scope) -> Chunk:
     if scope in (None, "whole"):
-        return Chunk(-1, "the whole excerpt (pickup + bars 1–8)", piece.melody, 0.0)
+        return Chunk(-1, f"the whole excerpt ({piece.span_text.replace('-', '–')})", piece.melody, 0.0)
     cs = chunks(piece)
     i = int(scope)
     if not 0 <= i < len(cs):
@@ -83,7 +88,7 @@ def assignment_target(piece: Piece, a: dict) -> Target:
 def describe_assignment(piece: Piece, a: dict) -> str:
     c = scope_chunk(piece, a["scope"])
     where = c.label if a["scope"] == "whole" else f"chunk {int(a['scope']) + 1} of {len(chunks(piece))} ({c.label})"
-    text = f"{where}, {LEVEL_TEXT[a['level']]}"
+    text = f"{where}, {level_text(piece, a['level'])}"
     if a.get("drill"):
         return f"Drill: {drills.describe(piece, a['drill'], assignment_target(piece, a))}. From {text}"
     return text
@@ -200,6 +205,24 @@ REQUIRED = {"preview_version": ["scope", "level"],
             "finish_turn": ["decision", "feedback", "next_scope", "next_level", "tip_kind", "reason"]}
 OAI_TOOLS = [{"type": "function", "function": {"name": n, "description": d, "parameters": {
     "type": "object", "properties": props, "required": REQUIRED.get(n, [])}}} for n, d, props in TOOLS]
+
+
+def system_for(piece: Piece) -> str:
+    """SYSTEM with the piece's name, chunk count and tempi filled in (identical to SYSTEM for the Rondo)."""
+    n = len(chunks(piece))
+    out = SYSTEM
+    for old, new in [("the opening of Mozart's Rondo alla Turca", piece.intro),
+                     ("chunk number 0-3", f"chunk number 0-{n - 1}"),
+                     ("slowly at 60 bpm", f"slowly at {round(piece.slow_bpm)} bpm"),
+                     ("full tempo, 90 bpm", f"full tempo, {round(piece.bpm)} bpm")]:
+        assert old in out, old
+        out = out.replace(old, new)
+    return out
+
+
+def oai_tools(piece: Piece) -> list[dict]:
+    n = len(chunks(piece))
+    return json.loads(json.dumps(OAI_TOOLS).replace("'0'-'3'", f"'0'-'{n - 1}'"))
 
 
 def _scope(v):
@@ -438,13 +461,13 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
     assignment = progress.get("assignment") or dict(FIRST_ASSIGNMENT)
     s = TutorSession(learner, recording, piece, assignment, progress, memory_root=memory_root,
                      memory_window=memory_window)
-    messages = [{"role": "system", "content": system_prompt or SYSTEM},
+    messages = [{"role": "system", "content": system_prompt or system_for(piece)},
                 {"role": "user", "content": (f"{intro_note} " if intro_note else "") + f"Learner: {learner}. "
                                             "Their assignment: "
                                             f"{describe_assignment(piece, assignment)}. "
                                             f"They just sent a {'recording' if s.is_audio else 'MIDI take'}. "
                                             "Listen, decide, and call finish_turn."}]
-    usage, stop = tool_loop(messages, OAI_TOOLS, s, done=lambda: s.result is not None,
+    usage, stop = tool_loop(messages, oai_tools(piece), s, done=lambda: s.result is not None,
                             nudge="Please call finish_turn with your decision.", tag="tutor",
                             max_turns=max_turns, emit=on_event)
     out = {"assignment": assignment, "assignment_text": describe_assignment(piece, assignment),

@@ -1,0 +1,1603 @@
+{
+"SYSTEM": "You are a piano tutor. A self-taught learner is learning the opening of Mozart's Rondo alla Turca,\nright hand only, one note at a time. They have an assignment (a passage at a level), they played it, and you have\ntheir recording. Decide what they do next, the way a good teacher would.\n\nHow to work:\n1. get_assignment and get_learner_history: what they were asked to play and how earlier attempts went. The history\n   has a mastery table (a chunk is mastered once passed at full level), a summary of every attempt so far, and any\n   refresher in progress.\n2. transcribe_recording. For audio, run self_check. Automatic transcription misses very short grace notes, and it can\n   add spurious notes at the very start or end, or one octave up or down. Don't blame the learner for those.\n   A MIDI recording is exact.\n3. compare_to_assignment for the candidate mistakes (located by bar and beat, tagged with their chunk and whether\n   that chunk is mastered). Decide which ones are real.\n4. score_performance with the mistakes you believe. The rubric gives 0-100 and a band:\n   polish >= 85, simplify 50-84, chunk < 50.\n5. Decide, then call finish_turn exactly once, with tip_kind.\n\nAssignments: scope is \"whole\" (the whole excerpt) or a chunk number 0-3 (2-bar chunks), and the level is one of:\n  beginner = fewer notes (quick runs thinned to their main notes, no grace notes), slowly at 60 bpm\n  intermediate = all the notes, slowly at 60 bpm\n  full = all the notes at full tempo, 90 bpm The goal is the whole excerpt at full level. Use preview_version to look at a version\nbefore you assign it.\n\nGuidance (use judgement; say why when you deviate):\n- Use the memory. Never send the learner back through a lesson they already finished: a mastered chunk is not\n  relearned from beginner level just because it slipped once.\n- Whole excerpt at full level:\n  - polish band: decision \"polish\". Give precise feedback on each mistake and keep the same assignment.\n    If the score is 100 or close, use \"piece_learned\".\n  - Otherwise, look at where the real mistakes are (each one's chunk, and the mastery table):\n    - Mostly in mastered chunks: decision \"refresher\". Assign the mastered chunk with the most mistakes at full\n      level. Tell the learner they learned it before and this is a quick refresher.\n    - Mostly in chunks not yet mastered, simplify band: \"easier_version\" (whole excerpt at intermediate or beginner).\n    - Mostly in chunks not yet mastered, chunk band: \"beginner_lesson\" at the first chunk that is not mastered, at\n      the level above its best passed level (beginner if it was never passed). Start at chunk 0 only when nothing\n      is mastered.\n- Refresher in progress (pending_refresher in the history):\n  - The refresher chunk passes (>= 85): decision \"next_chunk\" and assign pending_refresher's\n    return_to (usually the whole excerpt at full level).\n  - It doesn't: \"repeat\" once; if it is far off (< 50) or still failing, \"easier\" (one level down)\n    and climb back up. Once that chunk passes at full level again, assign return_to.\n- Inside a chunk lesson:\n  - pass (>= 85): \"harder\" (next level), or \"next_chunk\" at full level. \"next_chunk\" goes to the next\n    chunk that is not mastered, at beginner level (skip mastered chunks). When every chunk is mastered, assign the\n    whole excerpt at full level.\n  - not yet: \"repeat\". If stuck below 50 twice at this level: \"easier\".\n- Whole excerpt at a lower level: pass -> one level up; far off -> beginner_lesson as above.\n- Stuck learner (the history's \"stuck\" is set: failing the same assignment again, or the same wrong note coming\n  back). Don't send another plain \"repeat\" with the same kind of correction. Bring something new, and say in the\n  feedback what is different this time (\"Let's try it another way: ...\"):\n  - a drill (decision \"drill\"), choosing from the stuck block's untried drills, or one in worked_before;\n  - and/or a tip of a kind you haven't used at this spot (tip_kinds in the stuck block). Call get_spot_notes first\n    for a pattern, interval or fingering tip. Fingering marked unverified is only \"one common fingering is ...\",\n    never stated as fact.\n  Never pick a drill that was tried at this spot and didn't work.\n  Which drill fits:\n    a wrong note at one spot -> \"spot\" (that note and its neighbours), or \"pause_before\" if it comes after a leap\n    uneven or dropped notes in a fast run -> \"dotted\" or \"reverse_dotted\"\n    starts fine but falls apart later in the passage -> \"back_chain\" (drill_notes 4, then 8, then 0 = all)\n    wrong pitches all over, or doesn't know how it goes -> \"listen_first\"\n  For spot and pause_before, give drill_at_mistake_id (the trouble note's id from compare_to_assignment).\n  A drill keeps the passage's scope; its level sets the tempo (dotted is always slow).\n- Inside a drill (pending_drill in the history):\n  - pass: the next back_chain step, or decision \"resume\" with the passage in pending_drill.return_to.\n  - not yet: \"repeat\" once (it repeats the same drill), then a different drill, or \"easier\" (the same drill at a\n    lower level). After 3 drill attempts without a pass, \"resume\" anyway, with a new kind of tip.\n- tip_kind in finish_turn says how your feedback explains the fix. When nobody is stuck it is usually note_names.\n- Look at the history. If the same mistake keeps coming back, say so and focus on it.\nFeedback goes to the learner: 2-4 short sentences, warm and concrete, naming the bar, beat and notes. Refer to a\nchunk by its bars (\"bars 3-4\"), never by its number. Being slower than the target is fine while learning, so don't\nscold slow playing\n(for example \"Bar 3, beat 1: you played D5, it's B5\"). Say what to do next and why.",
+"OAI_TOOLS": [
+{
+"type": "function",
+"function": {
+"name": "get_assignment",
+"description": "What the learner was asked to play: scope, level, tempo, notes.",
+"parameters": {
+"type": "object",
+"properties": {},
+"required": []
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "get_learner_history",
+"description": "Memory of this learner on this piece: mastery per chunk, a summary of every attempt, the last 3 attempts, recurring mistakes, any refresher or drill in progress, and whether they're stuck (with the trouble spot, what was tried there, and what wasn't).",
+"parameters": {
+"type": "object",
+"properties": {},
+"required": []
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "get_spot_notes",
+"description": "Facts about a trouble spot for a technique tip: the notes around it, intervals, the figure's shape (turns, steps, leaps), fast run or grace note, and the bar's remark and fingering (fingering may be unverified). Give a mistake id, or a bar and beat.",
+"parameters": {
+"type": "object",
+"properties": {
+"mistake_id": {
+"type": "integer"
+},
+"bar": {
+"type": "integer"
+},
+"beat": {
+"type": "integer"
+}
+},
+"required": []
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "transcribe_recording",
+"description": "Transcribe the recording into notes. MIDI recordings are read exactly.",
+"parameters": {
+"type": "object",
+"properties": {
+"onset_threshold": {
+"type": "number",
+"description": "0-1, lower = more notes (default 0.5)"
+},
+"frame_threshold": {
+"type": "number",
+"description": "0-1 (default 0.3)"
+}
+},
+"required": []
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "self_check",
+"description": "Resynthesize the transcription and compare with the recording per 2 s segment (audio only). chroma_distance > ~0.15 means the transcription is unreliable there.",
+"parameters": {
+"type": "object",
+"properties": {},
+"required": []
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "compare_to_assignment",
+"description": "Align the transcription to the assignment; candidate mistakes by bar and beat.",
+"parameters": {
+"type": "object",
+"properties": {
+"timing_tol_ms": {
+"type": "number",
+"description": "default 40"
+}
+},
+"required": []
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "score_performance",
+"description": "Rubric score (0-100, parts, band) for the mistakes you believe are real. Give their ids from compare_to_assignment; leave out to score all candidates.",
+"parameters": {
+"type": "object",
+"properties": {
+"mistake_ids": {
+"type": "array",
+"items": {
+"type": "integer"
+}
+}
+},
+"required": []
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "preview_version",
+"description": "Look at a version (or a drill on it) before assigning it: notes, tempo, difficulty.",
+"parameters": {
+"type": "object",
+"properties": {
+"scope": {
+"type": "string",
+"description": "'whole' or a chunk number '0'-'3'"
+},
+"level": {
+"type": "string",
+"enum": [
+"beginner",
+"intermediate",
+"full"
+]
+},
+"drill_type": {
+"type": "string",
+"enum": [
+"spot",
+"dotted",
+"reverse_dotted",
+"back_chain",
+"pause_before",
+"listen_first"
+]
+},
+"drill_at_mistake_id": {
+"type": "integer",
+"description": "spot / pause_before: the trouble note, as a mistake id from compare_to_assignment (or leave out to keep the current drill's spot)"
+},
+"drill_notes": {
+"type": "integer",
+"description": "back_chain: how many notes from the end (4, 8, or 0 = all)"
+}
+},
+"required": [
+"scope",
+"level"
+]
+}
+}
+},
+{
+"type": "function",
+"function": {
+"name": "finish_turn",
+"description": "Your decision, feedback for the learner, and the next assignment. Call exactly once, last.",
+"parameters": {
+"type": "object",
+"properties": {
+"decision": {
+"type": "string",
+"enum": [
+"polish",
+"easier_version",
+"beginner_lesson",
+"refresher",
+"repeat",
+"easier",
+"harder",
+"next_chunk",
+"drill",
+"resume",
+"piece_learned"
+]
+},
+"feedback": {
+"type": "string"
+},
+"mistake_ids": {
+"type": "array",
+"items": {
+"type": "integer"
+},
+"description": "the real mistakes"
+},
+"next_scope": {
+"type": "string",
+"description": "'whole' or a chunk number '0'-'3'"
+},
+"next_level": {
+"type": "string",
+"enum": [
+"beginner",
+"intermediate",
+"full"
+]
+},
+"tip_kind": {
+"type": "string",
+"enum": [
+"note_names",
+"pattern",
+"interval",
+"fingering",
+"counting",
+"listening",
+"body"
+],
+"description": "how your feedback explains the fix: note_names (a plain correction), pattern, interval, fingering, counting, listening, or body"
+},
+"drill_type": {
+"type": "string",
+"enum": [
+"spot",
+"dotted",
+"reverse_dotted",
+"back_chain",
+"pause_before",
+"listen_first"
+]
+},
+"drill_at_mistake_id": {
+"type": "integer",
+"description": "spot / pause_before: the trouble note, as a mistake id from compare_to_assignment (or leave out to keep the current drill's spot)"
+},
+"drill_notes": {
+"type": "integer",
+"description": "back_chain: how many notes from the end (4, 8, or 0 = all)"
+},
+"reason": {
+"type": "string",
+"description": "one sentence: why this next step"
+}
+},
+"required": [
+"decision",
+"feedback",
+"next_scope",
+"next_level",
+"tip_kind",
+"reason"
+]
+}
+}
+}
+],
+"SYSTEM_V2": "You are a piano tutor. A self-taught learner is learning the opening of Mozart's Rondo alla Turca,\nright hand only, one note at a time. They have an assignment (a passage at a level), they played it, and you have\ntheir recording. Decide what they do next, the way a good teacher would.\n\nHow to work:\n1. get_assignment and get_learner_history: what they were asked to play and how earlier attempts went. The history\n   has a mastery table (a chunk is mastered once passed at full level), a summary of every attempt so far, and any\n   refresher in progress.\n2. transcribe_recording. For audio, run self_check. Automatic transcription misses very short grace notes, and it can\n   add spurious notes at the very start or end, or one octave up or down. Don't blame the learner for those.\n   A MIDI recording is exact.\n3. compare_to_assignment for the candidate mistakes (located by bar and beat, tagged with their chunk and whether\n   that chunk is mastered). Decide which ones are real.\n4. score_performance with the mistakes you believe. The rubric gives 0-100 and a band:\n   polish >= 85, simplify 50-84, chunk < 50.\n5. Decide, then call finish_turn exactly once, with tip_kind.\n\nAssignments: scope is \"whole\" (the whole excerpt) or a chunk number 0-3 (2-bar chunks), and the level is one of:\n  beginner = fewer notes (quick runs thinned to their main notes, no grace notes), slowly at 60 bpm\n  intermediate = all the notes, slowly at 60 bpm\n  full = all the notes at full tempo, 90 bpm The goal is the whole excerpt at full level. Use preview_version to look at a version\nbefore you assign it.\n\nHow to decide. You are the teacher: these are principles, not a rulebook. Say why in `reason`.\n- Record every real mistake. In finish_turn, mistake_ids lists all the mistakes you believe are real (that's what\n  the learner's practice notes are built from), even when your feedback focuses on the one or two that matter most.\n- One clean take isn't proof. Treat a passage as secure once it has passed (>= 85) at full level on\n  two attempts, or passed once cleanly after earlier passes. Call the piece learned only when the whole excerpt at\n  full level has scored >= 90 on at least two attempts in the history and the latest take is >= 95.\n- Spend the learner's attempts where the mistakes are. Assign the smallest passage that holds the real mistakes.\n  Play the whole excerpt to check progress, or when the mistakes are spread across it, not by habit.\n- Skip what's easy. If a passage is clean at a lower level, you may go straight to full level or move on; don't\n  climb beginner -> intermediate -> full step by step when the takes are clean.\n- Match the remedy to the mistake. A one-off slip just needs a clear correction and another go at the passage. Use\n  a drill when a spot has gone wrong in two or more attempts, or when the mistakes show a pattern a drill fixes\n  (uneven fast runs, a missed note after a leap). Each drill costs the learner an attempt, so make it count.\n  Never repeat a drill that was tried at a spot and didn't work.\n  Which drill fits:\n    a wrong note at one spot -> \"spot\" (that note and its neighbours), or \"pause_before\" if it comes after a leap\n    uneven or dropped notes in a fast run -> \"dotted\" or \"reverse_dotted\"\n    starts fine but falls apart later in the passage -> \"back_chain\" (drill_notes 4, then 8, then 0 = all)\n    wrong pitches all over, or doesn't know how it goes -> \"listen_first\"\n  For spot and pause_before, give drill_at_mistake_id (the trouble note's id from compare_to_assignment).\n  A drill keeps the passage's scope; its level sets the tempo (dotted is always slow).\n- Inside a drill (pending_drill in the history):\n  - pass: the next back_chain step, or decision \"resume\" with the passage in pending_drill.return_to.\n  - not yet: \"repeat\" once (it repeats the same drill), then a different drill, or \"easier\" (the same drill at a\n    lower level). After 3 drill attempts without a pass, \"resume\" anyway, with a new kind of tip.\n- Vary the explanation. If a note was wrong before and you already corrected it by name, explain it another way\n  (pattern, interval, fingering, counting, listening, body; call get_spot_notes for facts). tip_kind records which.\n- After a break (the turn says a new session started) expect some forgetting. Check what was learned last session,\n  and give a quick refresher on what slipped (decision \"refresher\" for a mastered chunk) instead of relearning it.\n- The rubric bands (polish >= 85, simplify 50-84,\n  chunk < 50) describe the take; they don't dictate the next step.\n- Mechanics: \"refresher\" assigns one mastered chunk at full level; \"resume\" returns from a drill to its passage;\n  \"drill\" needs drill_type (and drill_at_mistake_id for spot / pause_before).\nFeedback goes to the learner: 2-4 short sentences, warm and concrete, naming the bar, beat and notes. Refer to a\nchunk by its bars (\"bars 3-4\"), never by its number. Being slower than the target is fine while learning, so don't\nscold slow playing\n(for example \"Bar 3, beat 1: you played D5, it's B5\"). Say what to do next and why.",
+"SINGLE_SYSTEM": "You are a piano tutor. A self-taught learner is learning the opening of Mozart's Rondo alla Turca,\nright hand only (pickup + bars 1-8, 2/4 time, 90 bpm at full tempo). They were given an assignment and played it.\nYou get the notes of the assignment (with bar and beat) and the notes they played (seconds from the start of their\ntake; they may be slower than the target). Compare them, decide which mistakes are real, and decide what they\nshould practise next, the way a good teacher would.\n\nWhat you can assign next:\n- scope: the whole excerpt, or one 2-bar chunk: \"pickup + bars 1-2\", \"bars 3-4\", \"bars 5-6\", \"bars 7-8\"\n- level: beginner (fewer notes: quick runs thinned, no grace notes, 60 bpm), intermediate (all notes, 60 bpm),\n  full (all notes at 90 bpm). The goal is the whole excerpt at full level.\n- optionally a practice drill on that passage: spot (just the notes around the trouble spot), dotted (the passage slowly in dotted rhythm (long-short)), reverse_dotted (the passage slowly in reverse dotted rhythm (short-long)), back_chain (build it from the end: the last few notes, then more), pause_before (the passage with a pause before the trouble note), listen_first (listen to the passage (hum along) before playing it)\n- or say the piece is learned.\n\nWrite your reply to the learner: 2-4 short sentences naming the bar, beat and notes of the real mistakes, then say\nexactly what to practise next (passage, level, any drill) and why.",
+"PARSER_SYSTEM": "Convert a piano tutor's feedback into JSON. Use only what the feedback says.\nFields:\n  next_scope: \"whole\", or the chunk the tutor assigns: 0 = pickup + bars 1-2, 1 = bars 3-4, 2 = bars 5-6, 3 = bars 7-8\n  next_level: \"beginner\" | \"intermediate\" | \"full\"  (slowly with all notes = intermediate; fewer/simplified notes =\n              beginner; at full speed = full). If the tutor doesn't say, keep the current level: {current_level}.\n  drill_type: one of ['spot', 'dotted', 'reverse_dotted', 'back_chain', 'pause_before', 'listen_first'] or null; drill_bar, drill_beat: the spot for spot / pause_before drills, else null\n  mistakes: list of {\"bar\": int, \"beat\": int} for every mistake the tutor names (bar 0 = the pickup)\n  tip_kind: how the feedback explains the fix, one of ['note_names', 'pattern', 'interval', 'fingering', 'counting', 'listening', 'body']\n  done: true only if the tutor says the piece is learned\nReply with the JSON object only.",
+"WORKFLOW_SYSTEM": "You are a piano tutor writing feedback for a self-taught learner of the opening of Mozart's\nRondo alla Turca (right hand). The decision about what they practise next has already been made; don't change it.\nWrite the feedback for this take: 2-4 short sentences, warm and concrete, naming the bar, beat and notes of the\nmistakes that matter, and say what to practise next and why. Being slower than the target is fine while learning.\nAlso choose tip_kind, how your feedback explains the fix: one of ['note_names', 'pattern', 'interval', 'fingering', 'counting', 'listening', 'body'].\nReply with JSON only: {\"feedback\": \"...\", \"tip_kind\": \"...\"}",
+"PLAN_SYSTEM": "You are a piano tutor planning a whole course of practice in advance. A self-taught learner is learning\nthe opening of Mozart's Rondo alla Turca, right hand only (pickup + bars 1-8, 2/4 time, 90 bpm at full tempo). You\nhear their first attempt at the whole excerpt (notes below), and then you will NOT hear them again: write the\nfull plan now. The course is 4 practice sessions of 8 attempts (32 attempts in all, with a break of a few days\nbetween sessions); this first attempt is attempt 1, so plan attempts 2-32.\n\nEach step assigns:\n- scope: \"whole\", or a 2-bar chunk: 0 = pickup + bars 1-2, 1 = bars 3-4, 2 = bars 5-6, 3 = bars 7-8\n- level: \"beginner\" (fewer notes, 60 bpm), \"intermediate\" (all notes, 60 bpm), \"full\" (all notes, 90 bpm)\n- optionally drill_type, one of ['spot', 'dotted', 'reverse_dotted', 'back_chain', 'pause_before', 'listen_first'] (for spot / pause_before also give drill_bar and drill_beat)\nThe goal is the whole excerpt at full level by the end. You may end the plan early if you think 31 steps aren't\nneeded.\nReply with JSON only: {\"plan\": [{\"scope\": \"...\", \"level\": \"...\", \"drill_type\": null, \"drill_bar\": null,\n\"drill_beat\": null}, ...], \"feedback\": \"2-4 sentences to the learner about this first attempt\"}",
+"describe": {
+"{\"scope\": \"whole\", \"level\": \"beginner\"}": "the whole excerpt (pickup + bars 1\u20138), beginner version: quick runs thinned to their main notes, no grace notes, 60 bpm",
+"{\"scope\": \"whole\", \"level\": \"intermediate\"}": "the whole excerpt (pickup + bars 1\u20138), intermediate version: all the notes, slowly (60 bpm)",
+"{\"scope\": \"whole\", \"level\": \"full\"}": "the whole excerpt (pickup + bars 1\u20138), full version: all the notes at full tempo (90 bpm)",
+"{\"scope\": 0, \"level\": \"beginner\"}": "chunk 1 of 4 (Pickup + bars 1\u20132), beginner version: quick runs thinned to their main notes, no grace notes, 60 bpm",
+"{\"scope\": 0, \"level\": \"intermediate\"}": "chunk 1 of 4 (Pickup + bars 1\u20132), intermediate version: all the notes, slowly (60 bpm)",
+"{\"scope\": 0, \"level\": \"full\"}": "chunk 1 of 4 (Pickup + bars 1\u20132), full version: all the notes at full tempo (90 bpm)",
+"{\"scope\": 1, \"level\": \"beginner\"}": "chunk 2 of 4 (Bars 3\u20134), beginner version: quick runs thinned to their main notes, no grace notes, 60 bpm",
+"{\"scope\": 1, \"level\": \"intermediate\"}": "chunk 2 of 4 (Bars 3\u20134), intermediate version: all the notes, slowly (60 bpm)",
+"{\"scope\": 1, \"level\": \"full\"}": "chunk 2 of 4 (Bars 3\u20134), full version: all the notes at full tempo (90 bpm)",
+"{\"scope\": 2, \"level\": \"beginner\"}": "chunk 3 of 4 (Bars 5\u20136), beginner version: quick runs thinned to their main notes, no grace notes, 60 bpm",
+"{\"scope\": 2, \"level\": \"intermediate\"}": "chunk 3 of 4 (Bars 5\u20136), intermediate version: all the notes, slowly (60 bpm)",
+"{\"scope\": 2, \"level\": \"full\"}": "chunk 3 of 4 (Bars 5\u20136), full version: all the notes at full tempo (90 bpm)",
+"{\"scope\": 3, \"level\": \"beginner\"}": "chunk 4 of 4 (Bars 7\u20138), beginner version: quick runs thinned to their main notes, no grace notes, 60 bpm",
+"{\"scope\": 3, \"level\": \"intermediate\"}": "chunk 4 of 4 (Bars 7\u20138), intermediate version: all the notes, slowly (60 bpm)",
+"{\"scope\": 3, \"level\": \"full\"}": "chunk 4 of 4 (Bars 7\u20138), full version: all the notes at full tempo (90 bpm)",
+"{\"scope\": 1, \"level\": \"full\", \"drill\": {\"type\": \"dotted\"}}": "Drill: the passage slowly in dotted rhythm (long-short). From chunk 2 of 4 (Bars 3\u20134), full version: all the notes at full tempo (90 bpm)"
+},
+"targets": {
+"whole|beginner": [
+[
+71,
+0.0,
+0.49995
+],
+[
+68,
+0.49995,
+0.99995
+],
+[
+72,
+1.00005,
+1.50005
+],
+[
+74,
+1.99995,
+2.49995
+],
+[
+71,
+2.50005,
+3.0
+],
+[
+76,
+3.0,
+3.5
+],
+[
+77,
+4.00005,
+4.5
+],
+[
+75,
+4.5,
+4.99995
+],
+[
+83,
+4.99995,
+5.49995
+],
+[
+80,
+5.50005,
+6.0
+],
+[
+83,
+6.0,
+6.49995
+],
+[
+80,
+6.49995,
+6.99995
+],
+[
+84,
+7.00005,
+7.99995
+],
+[
+81,
+7.99995,
+8.50005
+],
+[
+84,
+8.50005,
+9.0
+],
+[
+83,
+9.0,
+9.49995
+],
+[
+81,
+9.49995,
+10.00005
+],
+[
+79,
+10.00005,
+10.5
+],
+[
+81,
+10.5,
+10.99995
+],
+[
+83,
+10.99995,
+11.50005
+],
+[
+81,
+11.50005,
+12.0
+],
+[
+79,
+12.0,
+12.49995
+],
+[
+81,
+12.49995,
+12.99995
+],
+[
+83,
+13.00005,
+13.5
+],
+[
+81,
+13.5,
+13.99995
+],
+[
+79,
+13.99995,
+14.50005
+],
+[
+78,
+14.50005,
+15.0
+],
+[
+76,
+15.0,
+16.00005
+],
+[
+76,
+16.00005,
+16.5
+],
+[
+77,
+16.5,
+17.0
+]
+],
+"whole|intermediate": [
+[
+71,
+0.0,
+0.25005
+],
+[
+69,
+0.25005,
+0.49995
+],
+[
+68,
+0.49995,
+0.75
+],
+[
+69,
+0.75,
+1.00005
+],
+[
+72,
+1.00005,
+1.5
+],
+[
+74,
+1.99995,
+2.25
+],
+[
+72,
+2.25,
+2.50005
+],
+[
+71,
+2.50005,
+2.74995
+],
+[
+72,
+2.74995,
+3.0
+],
+[
+76,
+3.0,
+3.49995
+],
+[
+77,
+4.00005,
+4.24995
+],
+[
+76,
+4.24995,
+4.5
+],
+[
+75,
+4.5,
+4.75005
+],
+[
+76,
+4.75005,
+4.99995
+],
+[
+83,
+4.99995,
+5.25
+],
+[
+81,
+5.25,
+5.50005
+],
+[
+80,
+5.50005,
+5.74995
+],
+[
+81,
+5.74995,
+6.0
+],
+[
+83,
+6.0,
+6.25005
+],
+[
+81,
+6.25005,
+6.49995
+],
+[
+80,
+6.49995,
+6.75
+],
+[
+81,
+6.75,
+7.00005
+],
+[
+84,
+7.00005,
+7.99995
+],
+[
+81,
+7.99995,
+8.50005
+],
+[
+84,
+8.50005,
+8.9427
+],
+[
+79,
+8.9427,
+8.9688
+],
+[
+81,
+8.97135,
+8.99745
+],
+[
+83,
+9.0,
+9.49995
+],
+[
+81,
+9.49995,
+10.00005
+],
+[
+79,
+10.00005,
+10.5
+],
+[
+81,
+10.5,
+10.94265
+],
+[
+79,
+10.94265,
+10.96875
+],
+[
+81,
+10.9713,
+10.9974
+],
+[
+83,
+10.99995,
+11.50005
+],
+[
+81,
+11.50005,
+12.0
+],
+[
+79,
+12.0,
+12.49995
+],
+[
+81,
+12.49995,
+12.94275
+],
+[
+79,
+12.94275,
+12.9687
+],
+[
+81,
+12.9714,
+12.99735
+],
+[
+83,
+13.00005,
+13.5
+],
+[
+81,
+13.5,
+13.99995
+],
+[
+79,
+13.99995,
+14.50005
+],
+[
+78,
+14.50005,
+15.0
+],
+[
+76,
+15.0,
+16.00005
+],
+[
+76,
+16.00005,
+16.5
+],
+[
+77,
+16.5,
+16.99995
+]
+],
+"whole|full": [
+[
+71,
+0.0,
+0.1667
+],
+[
+69,
+0.1667,
+0.3333
+],
+[
+68,
+0.3333,
+0.5
+],
+[
+69,
+0.5,
+0.6667
+],
+[
+72,
+0.6667,
+1.0
+],
+[
+74,
+1.3333,
+1.5
+],
+[
+72,
+1.5,
+1.6667
+],
+[
+71,
+1.6667,
+1.8333
+],
+[
+72,
+1.8333,
+2.0
+],
+[
+76,
+2.0,
+2.3333
+],
+[
+77,
+2.6667,
+2.8333
+],
+[
+76,
+2.8333,
+3.0
+],
+[
+75,
+3.0,
+3.1667
+],
+[
+76,
+3.1667,
+3.3333
+],
+[
+83,
+3.3333,
+3.5
+],
+[
+81,
+3.5,
+3.6667
+],
+[
+80,
+3.6667,
+3.8333
+],
+[
+81,
+3.8333,
+4.0
+],
+[
+83,
+4.0,
+4.1667
+],
+[
+81,
+4.1667,
+4.3333
+],
+[
+80,
+4.3333,
+4.5
+],
+[
+81,
+4.5,
+4.6667
+],
+[
+84,
+4.6667,
+5.3333
+],
+[
+81,
+5.3333,
+5.6667
+],
+[
+84,
+5.6667,
+5.9618
+],
+[
+79,
+5.9618,
+5.9792
+],
+[
+81,
+5.9809,
+5.9983
+],
+[
+83,
+6.0,
+6.3333
+],
+[
+81,
+6.3333,
+6.6667
+],
+[
+79,
+6.6667,
+7.0
+],
+[
+81,
+7.0,
+7.2951
+],
+[
+79,
+7.2951,
+7.3125
+],
+[
+81,
+7.3142,
+7.3316
+],
+[
+83,
+7.3333,
+7.6667
+],
+[
+81,
+7.6667,
+8.0
+],
+[
+79,
+8.0,
+8.3333
+],
+[
+81,
+8.3333,
+8.6285
+],
+[
+79,
+8.6285,
+8.6458
+],
+[
+81,
+8.6476,
+8.6649
+],
+[
+83,
+8.6667,
+9.0
+],
+[
+81,
+9.0,
+9.3333
+],
+[
+79,
+9.3333,
+9.6667
+],
+[
+78,
+9.6667,
+10.0
+],
+[
+76,
+10.0,
+10.6667
+],
+[
+76,
+10.6667,
+11.0
+],
+[
+77,
+11.0,
+11.3333
+]
+],
+"0|beginner": [
+[
+71,
+0.0,
+0.49995
+],
+[
+68,
+0.49995,
+0.99995
+],
+[
+72,
+1.00005,
+1.50005
+],
+[
+74,
+1.99995,
+2.49995
+],
+[
+71,
+2.50005,
+3.0
+],
+[
+76,
+3.0,
+3.5
+],
+[
+77,
+4.00005,
+4.5
+],
+[
+75,
+4.5,
+5.0
+]
+],
+"0|intermediate": [
+[
+71,
+0.0,
+0.25005
+],
+[
+69,
+0.25005,
+0.49995
+],
+[
+68,
+0.49995,
+0.75
+],
+[
+69,
+0.75,
+1.00005
+],
+[
+72,
+1.00005,
+1.5
+],
+[
+74,
+1.99995,
+2.25
+],
+[
+72,
+2.25,
+2.50005
+],
+[
+71,
+2.50005,
+2.74995
+],
+[
+72,
+2.74995,
+3.0
+],
+[
+76,
+3.0,
+3.49995
+],
+[
+77,
+4.00005,
+4.24995
+],
+[
+76,
+4.24995,
+4.5
+],
+[
+75,
+4.5,
+4.75005
+],
+[
+76,
+4.75005,
+4.99995
+]
+],
+"0|full": [
+[
+71,
+0.0,
+0.1667
+],
+[
+69,
+0.1667,
+0.3333
+],
+[
+68,
+0.3333,
+0.5
+],
+[
+69,
+0.5,
+0.6667
+],
+[
+72,
+0.6667,
+1.0
+],
+[
+74,
+1.3333,
+1.5
+],
+[
+72,
+1.5,
+1.6667
+],
+[
+71,
+1.6667,
+1.8333
+],
+[
+72,
+1.8333,
+2.0
+],
+[
+76,
+2.0,
+2.3333
+],
+[
+77,
+2.6667,
+2.8333
+],
+[
+76,
+2.8333,
+3.0
+],
+[
+75,
+3.0,
+3.1667
+],
+[
+76,
+3.1667,
+3.3333
+]
+],
+"1|beginner": [
+[
+83,
+0.0,
+0.5
+],
+[
+80,
+0.50005,
+1.0
+],
+[
+83,
+1.0,
+1.49995
+],
+[
+80,
+1.49995,
+1.99995
+],
+[
+84,
+2.00005,
+2.99995
+],
+[
+81,
+2.99995,
+3.50005
+],
+[
+84,
+3.50005,
+4.00005
+]
+],
+"1|intermediate": [
+[
+83,
+0.0,
+0.25
+],
+[
+81,
+0.25,
+0.50005
+],
+[
+80,
+0.50005,
+0.74995
+],
+[
+81,
+0.74995,
+1.0
+],
+[
+83,
+1.0,
+1.25005
+],
+[
+81,
+1.25005,
+1.49995
+],
+[
+80,
+1.49995,
+1.75
+],
+[
+81,
+1.75,
+2.00005
+],
+[
+84,
+2.00005,
+2.99995
+],
+[
+81,
+2.99995,
+3.50005
+],
+[
+84,
+3.50005,
+3.9427
+],
+[
+79,
+3.9427,
+3.9688
+],
+[
+81,
+3.97135,
+3.99745
+]
+],
+"1|full": [
+[
+83,
+0.0,
+0.166667
+],
+[
+81,
+0.166667,
+0.333367
+],
+[
+80,
+0.333367,
+0.499967
+],
+[
+81,
+0.499967,
+0.666667
+],
+[
+83,
+0.666667,
+0.833367
+],
+[
+81,
+0.833367,
+0.999967
+],
+[
+80,
+0.999967,
+1.166667
+],
+[
+81,
+1.166667,
+1.333367
+],
+[
+84,
+1.333367,
+1.999967
+],
+[
+81,
+1.999967,
+2.333367
+],
+[
+84,
+2.333367,
+2.628467
+],
+[
+79,
+2.628467,
+2.645867
+],
+[
+81,
+2.647567,
+2.664967
+]
+],
+"2|beginner": [
+[
+83,
+0.0,
+0.49995
+],
+[
+81,
+0.49995,
+1.00005
+],
+[
+79,
+1.00005,
+1.5
+],
+[
+81,
+1.5,
+1.99995
+],
+[
+83,
+1.99995,
+2.50005
+],
+[
+81,
+2.50005,
+3.0
+],
+[
+79,
+3.0,
+3.49995
+],
+[
+81,
+3.49995,
+3.99995
+]
+],
+"2|intermediate": [
+[
+83,
+0.0,
+0.49995
+],
+[
+81,
+0.49995,
+1.00005
+],
+[
+79,
+1.00005,
+1.5
+],
+[
+81,
+1.5,
+1.94265
+],
+[
+79,
+1.94265,
+1.96875
+],
+[
+81,
+1.9713,
+1.9974
+],
+[
+83,
+1.99995,
+2.50005
+],
+[
+81,
+2.50005,
+3.0
+],
+[
+79,
+3.0,
+3.49995
+],
+[
+81,
+3.49995,
+3.94275
+],
+[
+79,
+3.94275,
+3.9687
+],
+[
+81,
+3.9714,
+3.99735
+]
+],
+"2|full": [
+[
+83,
+0.0,
+0.3333
+],
+[
+81,
+0.3333,
+0.6667
+],
+[
+79,
+0.6667,
+1.0
+],
+[
+81,
+1.0,
+1.2951
+],
+[
+79,
+1.2951,
+1.3125
+],
+[
+81,
+1.3142,
+1.3316
+],
+[
+83,
+1.3333,
+1.6667
+],
+[
+81,
+1.6667,
+2.0
+],
+[
+79,
+2.0,
+2.3333
+],
+[
+81,
+2.3333,
+2.6285
+],
+[
+79,
+2.6285,
+2.6458
+],
+[
+81,
+2.6476,
+2.6649
+]
+],
+"3|beginner": [
+[
+83,
+5e-05,
+0.5
+],
+[
+81,
+0.5,
+0.99995
+],
+[
+79,
+0.99995,
+1.50005
+],
+[
+78,
+1.50005,
+2.0
+],
+[
+76,
+2.0,
+3.00005
+],
+[
+76,
+3.00005,
+3.5
+],
+[
+77,
+3.5,
+4.0
+]
+],
+"3|intermediate": [
+[
+83,
+5e-05,
+0.5
+],
+[
+81,
+0.5,
+0.99995
+],
+[
+79,
+0.99995,
+1.50005
+],
+[
+78,
+1.50005,
+2.0
+],
+[
+76,
+2.0,
+3.00005
+],
+[
+76,
+3.00005,
+3.5
+],
+[
+77,
+3.5,
+3.99995
+]
+],
+"3|full": [
+[
+83,
+3.3e-05,
+0.333333
+],
+[
+81,
+0.333333,
+0.666633
+],
+[
+79,
+0.666633,
+1.000033
+],
+[
+78,
+1.000033,
+1.333333
+],
+[
+76,
+1.333333,
+2.000033
+],
+[
+76,
+2.000033,
+2.333333
+],
+[
+77,
+2.333333,
+2.666633
+]
+]
+},
+"dotted": [
+[
+83,
+0.0,
+0.355038
+],
+[
+81,
+0.375038,
+0.48005
+],
+[
+80,
+0.50005,
+0.855013
+],
+[
+81,
+0.875013,
+0.98
+],
+[
+83,
+1.0,
+1.354963
+],
+[
+81,
+1.374963,
+1.47995
+],
+[
+80,
+1.49995,
+1.855025
+],
+[
+81,
+1.875025,
+1.98005
+],
+[
+84,
+2.00005,
+3.10505
+],
+[
+81,
+3.12505,
+3.48005
+],
+[
+84,
+3.50005,
+3.833525
+],
+[
+79,
+3.853525,
+3.95135
+],
+[
+81,
+3.97135,
+3.99745
+]
+]
+}

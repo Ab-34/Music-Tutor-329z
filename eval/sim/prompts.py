@@ -67,3 +67,36 @@ The goal is the whole excerpt at full level by the end. You may end the plan ear
 needed.
 Reply with JSON only: {{"plan": [{{"scope": "...", "level": "...", "drill_type": null, "drill_bar": null,
 "drill_beat": null}}, ...], "feedback": "2-4 sentences to the learner about this first attempt"}}"""
+
+
+def _chunk_names(piece) -> list[str]:
+    from tutor.lesson import chunks
+    return [c.label[0].lower() + c.label[1:].replace("–", "-") for c in chunks(piece)]
+
+
+def _fill(text: str, pairs: list[tuple[str, str]]) -> str:
+    for old, new in pairs:
+        assert old in text, old
+        text = text.replace(old, new)
+    return text
+
+
+def single_system(piece) -> str:
+    """SINGLE_SYSTEM for any piece (identical for the Rondo)."""
+    names = _chunk_names(piece)
+    return _fill(SINGLE_SYSTEM, [
+        ("the opening of Mozart's Rondo alla Turca,\nright hand only (pickup + bars 1-8, 2/4 time, 90 bpm at full tempo)",
+         f"{piece.intro},\nright hand only ({piece.span_text}, {piece.meter} time, {round(piece.bpm)} bpm at full tempo)"),
+        ('one 2-bar chunk: "pickup + bars 1-2", "bars 3-4", "bars 5-6", "bars 7-8"',
+         "one 2-bar chunk: " + ", ".join(f'"{n}"' for n in names)),
+        ("60 bpm", f"{round(piece.slow_bpm)} bpm"),
+        ("full (all notes at 90 bpm)", f"full (all notes at {round(piece.bpm)} bpm)"),
+    ])
+
+
+def parser_system(piece) -> str:
+    names = _chunk_names(piece)
+    return _fill(PARSER_SYSTEM, [
+        ("0 = pickup + bars 1-2, 1 = bars 3-4, 2 = bars 5-6, 3 = bars 7-8",
+         ", ".join(f"{i} = {n}" for i, n in enumerate(names))),
+    ])

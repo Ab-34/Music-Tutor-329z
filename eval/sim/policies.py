@@ -233,14 +233,14 @@ class SingleLLMTutor:
     def decide(self, ctx: Ctx) -> Action:
         from tutor import llm
         from tutor.tutor_agent import describe_assignment
-        from eval.sim.prompts import BREAK_NOTE, PARSER_SCHEMA, PARSER_SYSTEM, SINGLE_SYSTEM
+        from eval.sim.prompts import BREAK_NOTE, PARSER_SCHEMA, parser_system, single_system
         user = ((BREAK_NOTE + "\n" if ctx.new_session and ctx.session else "") +
                 f"Their assignment: {describe_assignment(ctx.piece, ctx.assignment)}.\n"
                 f"Assignment notes: {score_text(ctx)}\nWhat they played: {take_text(ctx)}")
-        resp = llm.chat([{"role": "system", "content": SINGLE_SYSTEM}, {"role": "user", "content": user}],
+        resp = llm.chat([{"role": "system", "content": single_system(ctx.piece)}, {"role": "user", "content": user}],
                         tag="sim_single", max_tokens=8000)
         feedback, cost = llm.text_of(resp), resp["cost_usd"]
-        presp = llm.chat([{"role": "system", "content": PARSER_SYSTEM.replace("{current_level}",
+        presp = llm.chat([{"role": "system", "content": parser_system(ctx.piece).replace("{current_level}",
                                                                               ctx.assignment["level"])},
                           {"role": "user", "content": f"Current assignment: "
                                                       f"{describe_assignment(ctx.piece, ctx.assignment)}\n"
