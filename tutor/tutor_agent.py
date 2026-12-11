@@ -47,6 +47,11 @@ FIRST_ASSIGNMENT = {"scope": "whole", "level": "full"}
 TRANSCRIPTS = Path(__file__).resolve().parent.parent / "runs" / "tutor_sessions"
 
 
+def level_text(piece: Piece, level: str) -> str:
+    return (LEVEL_TEXT[level].replace("60 bpm", f"{round(piece.slow_bpm)} bpm")
+            .replace("90 bpm", f"{round(piece.bpm)} bpm"))
+
+
 def save_transcript(learner: str, turn: dict, root: Path | None = None) -> Path:
     """One JSON file per turn: runs/tutor_sessions/<learner>/<timestamp>.json (see load_transcripts)."""
     import time
@@ -65,7 +70,7 @@ def load_transcripts(learner: str, root: Path | None = None) -> list[dict]:
 
 def scope_chunk(piece: Piece, scope) -> Chunk:
     if scope in (None, "whole"):
-        return Chunk(-1, "the whole excerpt (pickup + bars 1–8)", piece.melody, 0.0)
+        return Chunk(-1, f"the whole excerpt ({piece.span_text.replace('-', '–')})", piece.melody, 0.0)
     cs = chunks(piece)
     i = int(scope)
     if not 0 <= i < len(cs):
@@ -83,7 +88,7 @@ def assignment_target(piece: Piece, a: dict) -> Target:
 def describe_assignment(piece: Piece, a: dict) -> str:
     c = scope_chunk(piece, a["scope"])
     where = c.label if a["scope"] == "whole" else f"chunk {int(a['scope']) + 1} of {len(chunks(piece))} ({c.label})"
-    text = f"{where}, {LEVEL_TEXT[a['level']]}"
+    text = f"{where}, {level_text(piece, a['level'])}"
     if a.get("drill"):
         return f"Drill: {drills.describe(piece, a['drill'], assignment_target(piece, a))}. From {text}"
     return text
@@ -202,6 +207,24 @@ OAI_TOOLS = [{"type": "function", "function": {"name": n, "description": d, "par
     "type": "object", "properties": props, "required": REQUIRED.get(n, [])}}} for n, d, props in TOOLS]
 
 
+def system_for(piece: Piece) -> str:
+    """SYSTEM with the piece's name, chunk count and tempi filled in (identical to SYSTEM for the Rondo)."""
+    n = len(chunks(piece))
+    out = SYSTEM
+    for old, new in [("the opening of Mozart's Rondo alla Turca", piece.intro),
+                     ("chunk number 0-3", f"chunk number 0-{n - 1}"),
+                     ("slowly at 60 bpm", f"slowly at {round(piece.slow_bpm)} bpm"),
+                     ("full tempo, 90 bpm", f"full tempo, {round(piece.bpm)} bpm")]:
+        assert old in out, old
+        out = out.replace(old, new)
+    return out
+
+
+def oai_tools(piece: Piece) -> list[dict]:
+    n = len(chunks(piece))
+    return json.loads(json.dumps(OAI_TOOLS).replace("'0'-'3'", f"'0'-'{n - 1}'"))
+
+
 def _scope(v):
     return "whole" if str(v).strip().lower() in ("whole", "none", "") else int(v)
 
@@ -219,6 +242,28 @@ class TutorSession:
     result: dict | None = None
     trace: list[dict] = field(default_factory=list)
     memory_root: Path | None = None
+    memory_window: int | None = None      # evals: the agent sees only the last k attempts (None = all)
+
+    @property
+    def visible_history(self) -> list[dict]:
+        """The attempts the agent may see. Saving always keeps the full history; only what the agent reads is
+        windowed (eval/sim memory ablation). In-progress refresher/drill bookkeeping stays visible."""
+        hist = self.progress.get("history", [])
+        if self.memory_window is None:
+            return hist
+        return hist[-self.memory_window:] if self.memory_window > 0 else []
+
+    def _recurring(self) -> list[dict]:
+        if self.memory_window is None:
+            return memory.read(self.learner, self.piece.name, root=self.memory_root)
+        counts: dict[tuple, dict] = {}
+        for h in self.visible_history:
+            for m in h.get("mistakes") or []:
+                key = (m["type"], m.get("pitch"), round(float(m["time"]), 1))
+                e = counts.setdefault(key, {"type": m["type"], "pitch": m.get("pitch"),
+                                            "note": self.piece.where(float(m["time"])), "count": 0})
+                e["count"] += 1
+        return list(counts.values())
 
     @property
     def is_audio(self) -> bool:
@@ -236,12 +281,11 @@ class TutorSession:
                 "notes": notes_to_text(t.notes), "recording_kind": "audio" if self.is_audio else "MIDI (exact)"}
 
     def _mastery(self) -> list[dict]:
-        return M.mastery(self.progress.get("history", []), self.piece)
+        return M.mastery(self.visible_history, self.piece)
 
     def get_learner_history(self):
-        hist = self.progress.get("history", [])
-        recurring = sorted(memory.read(self.learner, self.piece.name, root=self.memory_root),
-                           key=lambda e: -e["count"])[:6]
+        hist = self.visible_history
+        recurring = sorted(self._recurring(), key=lambda e: -e["count"])[:6]
         rt = self.progress.get("return_to")
         dr = self.progress.get("drill_return")
         st = self.stuck
@@ -265,7 +309,7 @@ class TutorSession:
 
     @property
     def stuck(self):
-        return M.stuck(self.progress.get("history", []), self.piece)
+        return M.stuck(self.visible_history, self.piece)
 
     def _drill_run(self):
         for h in reversed(self.progress.get("history", [])):
@@ -405,7 +449,8 @@ def current_assignment(learner: str, piece: Piece | None = None, memory_root: Pa
 
 
 def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_event=None,
-                   max_turns: int = 16, save: bool = True, memory_root: Path | None = None) -> dict:
+                   max_turns: int = 16, save: bool = True, memory_root: Path | None = None,
+                   memory_window: int | None = None, intro_note: str = "", system_prompt: str | None = None) -> dict:
     """memory_root: keep this learner's progress, mistakes and transcripts in that folder (default memory_store/
     and runs/tutor_sessions/). The scenario harness gives every tree node its own folder."""
     import time
@@ -414,13 +459,15 @@ def run_tutor_turn(learner: str, recording: str, piece: Piece | None = None, on_
     progress = memory.read_progress(learner, piece.name, root=memory_root)
     tx_root = Path(memory_root) / "sessions" if memory_root is not None else None
     assignment = progress.get("assignment") or dict(FIRST_ASSIGNMENT)
-    s = TutorSession(learner, recording, piece, assignment, progress, memory_root=memory_root)
-    messages = [{"role": "system", "content": SYSTEM},
-                {"role": "user", "content": f"Learner: {learner}. Their assignment: "
+    s = TutorSession(learner, recording, piece, assignment, progress, memory_root=memory_root,
+                     memory_window=memory_window)
+    messages = [{"role": "system", "content": system_prompt or system_for(piece)},
+                {"role": "user", "content": (f"{intro_note} " if intro_note else "") + f"Learner: {learner}. "
+                                            "Their assignment: "
                                             f"{describe_assignment(piece, assignment)}. "
                                             f"They just sent a {'recording' if s.is_audio else 'MIDI take'}. "
                                             "Listen, decide, and call finish_turn."}]
-    usage, stop = tool_loop(messages, OAI_TOOLS, s, done=lambda: s.result is not None,
+    usage, stop = tool_loop(messages, oai_tools(piece), s, done=lambda: s.result is not None,
                             nudge="Please call finish_turn with your decision.", tag="tutor",
                             max_turns=max_turns, emit=on_event)
     out = {"assignment": assignment, "assignment_text": describe_assignment(piece, assignment),

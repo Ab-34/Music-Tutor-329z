@@ -46,6 +46,18 @@ class Piece:
     sec_per_beat: float
     pickup_beats: float = 0.0
     beats_per_bar: int | None = None   # None: no meter, chunk by time windows
+    slow_bpm: float = SLOW_BPM         # tempo of the slow levels (beginner, intermediate)
+    intro: str = "the opening of Mozart's Rondo alla Turca"     # how prompts name the piece
+    meter: str = "2/4"
+
+    @property
+    def n_bars(self) -> int:
+        return max(self.bar_beat(n.onset)[0] for n in self.melody) if self.melody else 0
+
+    @property
+    def span_text(self) -> str:
+        """e.g. 'pickup + bars 1-8' (ASCII hyphen, as in the prompts)."""
+        return ("pickup + " if self.pickup_beats else "") + f"bars 1-{self.n_bars}"
 
     @property
     def bpm(self) -> float:
@@ -141,7 +153,7 @@ def target(piece: Piece, chunk: Chunk, rung: int) -> Target:
     name = RUNGS[rung][0]
     if name == "simplified":
         notes = thin_to_grid(drop_ornaments(notes), grid=piece.sec_per_beat / 2)
-    factor = 1.0 if name == "full" else piece.bpm / SLOW_BPM
+    factor = 1.0 if name == "full" else piece.bpm / piece.slow_bpm
     if factor != 1.0:
         notes = slow_down(notes, factor)
     return Target(chunk, rung, notes, factor, piece)

@@ -2,10 +2,16 @@
 
 CS329Z course project (Abhijnya Bhat, Chinmay Pimpalkhare).
 
-An LLM orchestrator listens to a learner play a piece, finds and locates their mistakes
-against a reference score, remembers recurring mistakes across sessions, and builds a
-ladder of simpler arrangements. The headline evaluation is **perturbation detection**: we
-inject known errors into reference performances and measure how well each system recovers them.
+An LLM agent that runs a music teacher's loop: it **listens** to a take (deterministic transcription, alignment and a
+rubric), **remembers** the learner (recurring mistakes, mastery per section, what was tried and whether it helped),
+and **adapts** the next exercise. The final system is the **practice studio** (`tutor/studio/`, `gui/views/studio.py`):
+the learner plays on the Mac keyboard, can type how it went, and the agent proposes one of 8 actions (chunk,
+simplify, speed up, slow down, finger numbers, guitar/voice backing, tips, restart), which the learner accepts or
+overrides. The earlier **Rondo tutor** (`tutor/tutor_agent.py`) is the system behind most of the paper's numbers
+(detection, scenario trees, the live Rondo session, simulated lessons).
+
+The final report is in the course submission. Every number in it maps to a command and an archived log; see
+[Reproducing the paper](#reproducing-the-paper).
 
 ## Quick start (about 2 minutes, no dataset download)
 
@@ -16,6 +22,18 @@ git clone <this repo> music-tutor && cd music-tutor
 uv venv --python 3.11 .venv && source .venv/bin/activate
 uv pip install -e ".[dev]"
 ```
+
+**0. One Für Elise turn of the final system (no API key needed):**
+
+```bash
+python -m examples.quickstart --no-llm                 # free: rule-based "offline suggestion"
+python -m examples.quickstart                          # studio agent + single-LLM baseline, about $0.03
+python -m examples.quickstart --piece rondo --text "bar 3 is too fast for me"
+```
+
+It scores a synthetic keyboard take (one wrong note, one missed note, slight tempo drift) with the keyboard scorer,
+asks the studio agent for its proposal and the single-LLM baseline for its feedback, and keeps memory in a temporary
+folder. To play it yourself, run the GUI (`streamlit run gui/app.py`, see [GUI](#gui)).
 
 **1. Offline check (no API key needed).** This runs the algorithmic baseline on the bundled example,
 which has 3 known mistakes listed in `examples/perf_errors.json`:
@@ -62,7 +80,17 @@ uv pip install -e ".[gui,audio]"     # audio = Basic Pitch transcription, for re
 streamlit run gui/app.py             # opens http://localhost:8501
 ```
 
-**Learn the Rondo** is the app: one page where the tutor agent does everything. You see your current assignment as
+**Practice studio** is the default page. You play one of the 10 song parts on the Mac keyboard (home row A–' = C4–F5,
+W E T Y U O P = black keys). You can also type how it went at any time ("too fast", "I keep losing my place in bar 3",
+"which finger?", "this sounds empty"). The studio agent (`tutor/studio/agent.py`) reads your words, the take's
+analysis and your memory, previews options, and **proposes one of 8 actions**: chunk, speed up, slow down,
+finger numbers (with the next key lit up), backing (strummed guitar chords and a guide voice), tips, restart and
+simplify. You accept it or pick another. Every proposal, the action the agent predicted you would pick, and your
+choice are saved in `memory_store/<name>.studio.json`. Keyboard takes are scored by `tutor/tools/align_keys.py`:
+pitches by sequence alignment, and timing against your local tempo, so tempo drift no longer turns right notes into
+mistakes. Without an API key, a rule-based tutor proposes the action, marked "offline suggestion".
+
+**Learn the Rondo** is the earlier single-piece app: one page where the tutor agent does everything. You see your current assignment as
 piano-key tiles you can listen to. You play it, then **record it in the browser** or upload a `.wav` or `.mid`, and
 send it to the tutor. The agent (`tutor/tutor_agent.py`):
 1. transcribes the recording and checks the transcription
@@ -199,7 +227,24 @@ mkdir -p data/soundfonts                      # put a General MIDI .sf2 here, e.
 Set `SOUNDFONT=` in `.env`. Without a soundfont, synthesis falls back to sine waves.
 Then pass a `.wav` as `--perf` and the agent will transcribe it with Basic Pitch.
 
-## Reproducing the evaluation
+## Reproducing the paper
+
+All runs use `anthropic/claude-sonnet-5.5` at medium reasoning effort through OpenRouter (`TUTOR_MODEL`,
+`TUTOR_EFFORT`), including the single-LLM baselines; the Q4 judge is `openai/gpt-5.5` and the simulated-lesson
+parser is `anthropic/claude-haiku-5.5`. `python -m tutor.llm` prints the spend by tag and model.
+
+| Paper item | Data (archived) | Command |
+|---|---|---|
+| Detection, exact MIDI (Table 1) | `examples/rondo/manifest.jsonl` | `python -m eval.run_eval --system {text_llm,agent} --input midi --manifest examples/rondo/manifest.jsonl` |
+| Detection, synthesized audio, B0 (Table 1) | `examples/rondo/audio/` | `python -m eval.make_rondo_audio`, then `python -m eval.run_eval --system algorithmic --input audio --manifest examples/rondo/manifest_audio.jsonl --out runs/rondo_b0_audio` (free) |
+| Basic Pitch transcription F1 | same | `python -m eval.grade_transcription --manifest examples/rondo/manifest_audio.jsonl --limit 10` (free) |
+| Fixed-rules lessons (Table 2) | — | `python -m eval.run_lessons --policy rules --seeds 5` (free) |
+| Live Rondo session (Fig. 2) | `experiments/2026-11-06_chinmay_rondo/` | `python -m eval.rebuild_transcripts` |
+| Scenario trees (Fig. 3) | `experiments/2026-12-07_*` | `python -m eval.scenarios <name>` |
+| Q4: 26 fixed scenarios, judge | `runs/sim/scenarios/` (local) | `python -m eval.sim.scenarios respond`, `python -m eval.sim.judge` |
+| Für Elise pilot (Fig. 4) | `experiments/2026-12-09_elise_pilot/` | `python -m eval.elise_pilot --fig elise_pilot.pdf` (free) |
+
+## Reproducing the MAESTRO evaluation
 
 **Data.** Download the MAESTRO v3 **MIDI-only** package (small, unlike the full audio set) from
 <https://magenta.withgoogle.com/datasets/maestro> and unzip it into `data/raw/maestro/`.
@@ -215,7 +260,7 @@ python -m data.make_perturbations --midi-dir data/raw/maestro --n-excerpts 30 \
 | System | Command |
 |---|---|
 | B0 algorithmic (no LLM) | `python -m eval.run_eval --system algorithmic --input audio` |
-| B1 one-shot audio LLM | `python -m eval.run_eval --system audio_llm --input audio` *(not implemented yet)* |
+| B1 one-shot audio LLM | not implemented (`tutor/baselines/audio_llm.py` documents why) |
 | B2 single LLM call on text | `python -m eval.run_eval --system text_llm --input audio` |
 | Agent | `python -m eval.run_eval --system agent --input audio` |
 

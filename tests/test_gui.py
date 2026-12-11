@@ -89,7 +89,8 @@ def test_estimate_cost_averages_past_cases(tmp_path):
 
 @pytest.mark.parametrize("page", ["gui/app.py", "gui/views/tutor.py", "gui/views/assess.py",
                                   "gui/views/eval.py", "gui/views/spending.py",
-                                  "gui/views/scenarios.py"])
+                                  "gui/views/scenarios.py", "gui/views/label.py",
+                                  "gui/views/keyboard_test.py"])
 def test_page_loads(page):
     at = AppTest.from_file(str(sources.ROOT / page), default_timeout=30).run()
     assert not at.exception, at.exception

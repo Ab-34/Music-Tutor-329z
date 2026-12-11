@@ -1,0 +1,58 @@
+{
+ "params": {
+  "BUDGET": 24.0,
+  "TARGET_BOOST": 3.0,
+  "DRILL_FIT": 1.5,
+  "DRILL_MISFIT": 0.5,
+  "REPEAT_DECAY": 0.7,
+  "TEMPO_TRANSFER": 0.5,
+  "SLOW_EASE": 0.5,
+  "FORGET": 0.6,
+  "WEAK_RELAPSE": 0.3,
+  "CAPACITY_SCALE": 1.0,
+  "NO_FEEDBACK_REACH": 0.6
+ },
+ "levels": {
+  "nearly_there": {
+   "base": 0.01,
+   "capacity": 250.0,
+   "weak": 1,
+   "weak_r": 0.8
+  },
+  "intermediate": {
+   "base": 0.05,
+   "capacity": 110.0,
+   "weak": 1,
+   "weak_r": 0.45
+  },
+  "struggling": {
+   "base": 0.25,
+   "capacity": 55.0,
+   "weak": 2,
+   "weak_r": 0.15
+  }
+ },
+ "checks": {
+  "chunk_gain": 13.687500000000002,
+  "whole_gain": 4.180000000000002,
+  "plateau": 69.90666666666667,
+  "oracle_min": 92.0,
+  "oracle": {
+   "nearly_there": 92.80666666666667,
+   "intermediate": 92.0,
+   "struggling": 94.81
+  },
+  "start_nearly_there": 78.58333333333333,
+  "start_intermediate": 39.946666666666665,
+  "start_struggling": 18.44,
+  "pass": {
+   "chunk_gain": false,
+   "whole_gain": true,
+   "plateau": true,
+   "oracle_min": true,
+   "start_nearly_there": true,
+   "start_intermediate": true,
+   "start_struggling": true
+  }
+ }
+}

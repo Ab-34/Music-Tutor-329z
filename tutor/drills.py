@@ -13,7 +13,7 @@ each note's piece time (Target.piece_times), so mistakes still map to the right 
 """
 from __future__ import annotations
 
-from tutor.lesson import SLOW_BPM, Piece, Target
+from tutor.lesson import Piece, Target
 from tutor.notes import Note, pitch_name
 
 DRILLS = {
@@ -80,7 +80,7 @@ def build(piece: Piece, base: Target, drill: dict) -> Target:
         out = [_copy(n, beat if j >= i else 0.0) for j, n in enumerate(notes)]
         return Target(base.chunk, base.rung, out, base.factor, piece, times)
     if kind in ("dotted", "reverse_dotted"):
-        slow = max(1.0, (piece.bpm / SLOW_BPM) / base.factor)       # at least as slow as 60 bpm
+        slow = max(1.0, (piece.bpm / piece.slow_bpm) / base.factor)  # at least as slow as the slow levels
         src = [Note(n.pitch, n.onset * slow, n.offset * slow, n.velocity) for n in notes]
         frac = 0.75 if kind == "dotted" else 0.25
         out = [_copy(n) for n in src]

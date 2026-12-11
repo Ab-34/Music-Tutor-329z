@@ -1,0 +1,158 @@
+{
+ "learner": "C.P. (author)",
+ "piece": "Für Elise (part 1)",
+ "source_file": "memory_store/me-simple.studio.json",
+ "state": {
+  "scope": "whole",
+  "bpm": 72.0,
+  "simplify": 1,
+  "fingers": false,
+  "backing": {
+   "guitar": false,
+   "voice": false
+  },
+  "tips": null
+ },
+ "turns": [],
+ "pending": null,
+ "takes": [
+  {
+   "t": "2026-12-09T20:42:18",
+   "kind": "practice",
+   "mode": "simple",
+   "score": 65,
+   "band": "simplify",
+   "n_mistakes": 9,
+   "n_real_mistakes": 1,
+   "state": {
+    "scope": "whole",
+    "bpm": 72.0,
+    "simplify": 1,
+    "fingers": false,
+    "backing": {
+     "guitar": false,
+     "voice": false
+    },
+    "tips": null
+   },
+   "rating": 1,
+   "feedback": "Good news first: you didn't mess up much, and the shape of the whole phrase is there. Bars 2, 3 and 4 are all correct, and the pickup is right too.\n\nThe one thing to fix is in bar 1. You played E5, D#5, E5, D#5, B4, D5, C5, so you've gone back to D#5 where the melody goes to B4. It should be E5, D#5, E5, then B4, D5, C5. This is the classic Für Elise trap: the opening \"E D# E D# E\" is so familiar that the fingers want to repeat it. The correct line only does the E–D# wobble three times (pickup twice, then once more), then it leaps down to B4.\n\nTo practise, take just the bar 1 notes and say them out loud as \"E, D-sharp, E... B, D, C\". Pause on the E before the B4 and think \"now I go down\". Play that bit slowly four or five times, then connect it to A4 in bar 2. Once it feels automatic, run the whole part again at 72.\n\nYour pauses between bars are a bit long, so try keeping the pulse going in your head across the barlines. Don't worry about speed yet, since slow and accurate is exactly right."
+  },
+  {
+   "t": "2026-12-09T20:43:21",
+   "kind": "practice",
+   "mode": "simple",
+   "score": 80,
+   "band": "simplify",
+   "n_mistakes": 4,
+   "n_real_mistakes": 0,
+   "state": {
+    "scope": "whole",
+    "bpm": 72.0,
+    "simplify": 1,
+    "fingers": false,
+    "backing": {
+     "guitar": false,
+     "voice": false
+    },
+    "tips": null
+   },
+   "rating": 4,
+   "feedback": "That sounds like real progress, and every note you played matches the music: the pickup, all four bars, and the long C5 at the end. Well done!\n\nYour speed is fine for now. At 72 you're playing the notes accurately, which is exactly what this tempo is for. I'd play it cleanly two or three times in a row at this speed before you speed up. When you do, go up in small steps, say 72, then 80, then 90, and only move on when it feels easy and calm.\n\nOne thing to listen for is the bar 2 and bar 3 left-hand-style figures (C4, E4, A4 and E4, G#4, B4). Your gap before E4 in bar 2 (about 0.75s after C4) is a bit longer than the gap before A4 (about 0.55s). Try counting \"1 & 2 & 3 &\" quietly out loud so those three quick notes flow like a little wave. Practise just that group on its own, slowly, a few times.\n\nThen keep that same smooth flow when you try the faster tempo. Do you want to try 80 next, once 72 feels comfortable?"
+  },
+  {
+   "t": "2026-12-09T20:44:25",
+   "kind": "practice",
+   "mode": "simple",
+   "score": 72,
+   "band": "simplify",
+   "n_mistakes": 7,
+   "n_real_mistakes": 1,
+   "state": {
+    "scope": "whole",
+    "bpm": 72.0,
+    "simplify": 1,
+    "fingers": false,
+    "backing": {
+     "guitar": false,
+     "voice": false
+    },
+    "tips": null
+   },
+   "rating": 4,
+   "feedback": "Lovely work getting through the whole phrase, and the shape of it is really coming together. I can't see your hands, so I can't judge finger position from here, but I can tell you how to check it yourself: let your hands hang relaxed, then rest your fingers on the home row with a gently curved shape, like holding a small ball, and keep your wrists level. If you feel tension in your forearm or have to stretch, something is off. Filming your hands for ten seconds is the best test.\n\nWhere I do disagree is \"correctly\": there are a few small slips. At the start of bar 1, you played E5, D#5, E5, D#5, and then E5. That's one D#5 too many before the E5 (the pickup is E-D#, and bar 1 starts E-D#-E-B-D-C), so it sounds like you repeated the pickup and then jumped in. I also hear a long pause (about 1.3 seconds) between that D#5 and the next E5, so try to keep the flow steady there.\n\nIn bar 2, beat 3, you played A4 twice (at 6.81s and 7.01s) where there should be one A4, and in bar 3 the same thing happens with the B4/E4 area, so listen for the written pattern E-A in the left hand figure. Practise bars 2 and 3 slowly, saying the note names aloud (\"A, C, E, A\") as you play.\n\nFinally, bar 4's long C5 should ring for 2.5 beats, so hold it down and count \"1 and 2 and 3\". You're doing well, so keep going!"
+  },
+  {
+   "t": "2026-12-09T20:45:17",
+   "kind": "practice",
+   "mode": "simple",
+   "score": 90,
+   "band": "polish",
+   "n_mistakes": 1,
+   "n_real_mistakes": 0,
+   "state": {
+    "scope": "whole",
+    "bpm": 72.0,
+    "simplify": 1,
+    "fingers": false,
+    "backing": {
+     "guitar": false,
+     "voice": false
+    },
+    "tips": null
+   },
+   "rating": 4,
+   "feedback": "Lovely, you got every note of the pickup, bar 1 and bar 2 in the right order, and the opening E5 D#5 rhythm is nice and even. Let me answer your fingering question first.\n\nOn the laptop keyboard, think of your right hand resting on the home row, but remember the real piano fingering is what you're training for. In real Für Elise, the pickup and bar 1 go: E5 (finger 5, pinky), D#5 (4), E5 (5), D#5 (4), E5 (5), B4 (2), D5 (3), C5 (1)... wait, that's not quite it either, so use this standard version: E-D# with 3 and 2 on the repeats, then B4 with 2... To keep it simple, try: E5 = 5, D#5 = 4, E5 = 5, D#5 = 4, E5 = 5, B4 = 2, D5 = 4, C5 = 3, A4 = 1 (thumb is not used here; use 1 on A4 in bar 2). Then the left hand takes C4 = 5, E4 = 3 (or 2), A4 = 1 in bar 2, and E4, G#4, B4 in bar 3 with the same 5-3-1 shape.\n\nA cleaner way to visualize it: picture the notes as two small hand shapes. Bar 2 and bar 3 are both \"low note, then up to a middle note, then a higher note\" arpeggios (A minor, then E major), so each is one shape your hand just moves.\n\nOne thing to fix: Bar 3, beat 1 to beat 2. Your B4 at 4.86s then E4 at 6.48s leaves a gap of over 1.5 seconds, much longer than the beat (about 0.83s at this tempo). Then the arpeggio rushes (E4, G#4, B4 within 0.7s). Practise it by saying \"1 and 2 and 3 and\" aloud, hold B4 through beat 1, then place your hand on E4 before beat 2 arrives.\n\nSlow, steady counting will make the whole thing flow. Well done!"
+  },
+  {
+   "t": "2026-12-09T20:46:05",
+   "kind": "practice",
+   "mode": "simple",
+   "score": 80,
+   "band": "simplify",
+   "n_mistakes": 2,
+   "n_real_mistakes": 0,
+   "state": {
+    "scope": "whole",
+    "bpm": 72.0,
+    "simplify": 1,
+    "fingers": false,
+    "backing": {
+     "guitar": false,
+     "voice": false
+    },
+    "tips": null
+   },
+   "rating": 4,
+   "feedback": "Great job getting through the whole phrase! To answer your first question: on this laptop keyboard you're playing one note at a time, so it's just the melody for now. On a real piano, the left hand would join in later with the low notes (C4, E4, A4 in bar 2 and E4, G#4, B4 in bar 3 are actually the left-hand arpeggio), so you're already playing a taste of that.\n\nNow for wrong notes: the pickup and bar 1 match what was asked, then there's one extra note. You played an additional E5 and D#5 at the start (the pickup plus a repeat), which is correct, but compare the end of bar 1 with the start of bar 2. Your notes were A4, C4, E4, A4, which is right, and bar 3 is B4, E4, G#4, B4, also right. So honestly, I don't hear any wrong notes at all. Everything you played matches the music.\n\nThe one thing I'd work on is the pulse in bars 2 and 3. The long notes (A4 and B4) and the quick three-note groups after them can feel rushed or hesitant. Try tapping \"1 - 2 - 3\" slowly, hold A4 through beat 1, then play C4, E4, A4 gently on beats 2 and 3. Practise just that bar, then the same for bar 3. Finally, hold the last C5 for the full 2.5 beats, since you let go a little early. Lovely start!"
+  },
+  {
+   "t": "2026-12-09T20:47:25",
+   "kind": "practice",
+   "mode": "simple",
+   "score": 42,
+   "band": "chunk",
+   "n_mistakes": 9,
+   "n_real_mistakes": 3,
+   "state": {
+    "scope": "whole",
+    "bpm": 72.0,
+    "simplify": 1,
+    "fingers": false,
+    "backing": {
+     "guitar": false,
+     "voice": false
+    },
+    "tips": null
+   },
+   "rating": 4,
+   "feedback": "Your instinct that it's going well is mostly right: the shape of the tune is there, and the A–C–E–A and B–E–G#–B groups are in the right order with a nice steady pulse. Here's what I noticed.\n\nFirst, notes. In the opening phrase you played E5, D#5, E5 and then jumped to B4 after a long gap of about 1.5 seconds. The second D#5–E5 pair is missing, so the phrase should go E D# E D# E B D C A. Also, in bar 2, beat 3, you played E4 twice before A4, so there is one extra E4. It's easy to hit a key twice when your finger is hunting for the next one.\n\nOn speed: at 72 bpm each eighth note should last about 0.4 seconds, and your quick notes are landing about 0.4–0.45 seconds apart, so your speed is right. The only problem was the pause where you hunted for the missing notes. Don't speed up yet.\n\nFor finger position, try this: pick one hand position and stay in it. Put your fingers on A S D F G H J K and don't look around. The E–D# trill is on the top row, so practise just \"E D# E D# E\" slowly, 5 times, until it feels automatic. Then add B D C A as a separate chunk. Join the two chunks only after each feels easy.\n\nWhich fingers are you using for the trill? If you tell me, I can suggest a fingering that keeps everything comfortable."
+  }
+ ],
+ "last_simple": {
+  "text": "I think I am playing it well, but the finger position etc is still confusing the hell out of me. Also my speed might be wrong? ",
+  "feedback": "Your instinct that it's going well is mostly right: the shape of the tune is there, and the A–C–E–A and B–E–G#–B groups are in the right order with a nice steady pulse. Here's what I noticed.\n\nFirst, notes. In the opening phrase you played E5, D#5, E5 and then jumped to B4 after a long gap of about 1.5 seconds. The second D#5–E5 pair is missing, so the phrase should go E D# E D# E B D C A. Also, in bar 2, beat 3, you played E4 twice before A4, so there is one extra E4. It's easy to hit a key twice when your finger is hunting for the next one.\n\nOn speed: at 72 bpm each eighth note should last about 0.4 seconds, and your quick notes are landing about 0.4–0.45 seconds apart, so your speed is right. The only problem was the pause where you hunted for the missing notes. Don't speed up yet.\n\nFor finger position, try this: pick one hand position and stay in it. Put your fingers on A S D F G H J K and don't look around. The E–D# trill is on the top row, so practise just \"E D# E D# E\" slowly, 5 times, until it feels automatic. Then add B D C A as a separate chunk. Join the two chunks only after each feels easy.\n\nWhich fingers are you using for the trill? If you tell me, I can suggest a fingering that keeps everything comfortable.",
+  "fallback": false,
+  "cost_usd": 0.006756
+ }
+}

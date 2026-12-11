@@ -22,6 +22,8 @@ audio = [
 ]
 # Streamlit console: streamlit run gui/app.py
 gui = ["streamlit>=1.40", "plotly>=5.20"]
+# Eval plots: python -m eval.sim.analyze
+eval = ["matplotlib>=3.8"]
 dev = ["pytest>=8"]
 
 [build-system]
