@@ -1,0 +1,20 @@
+llm_plan      9 lessons to run, at most $0.12
+llm_plan      nearly_there  s0: 32 attempts, true 80.18 -> 100.0, done=True, $0.018, 9s
+llm_plan      nearly_there  s1: 32 attempts, true 77.99 -> 100.0, done=True, $0.018, 9s
+llm_plan      nearly_there  s2: 32 attempts, true 77.58 -> 99.26, done=True, $0.018, 9s
+llm_plan      intermediate  s0: 32 attempts, true 37.4 -> 98.28, done=True, $0.018, 9s
+llm_plan      intermediate  s1: 32 attempts, true 42.33 -> 98.39, done=True, $0.018, 9s
+llm_plan      intermediate  s2: 32 attempts, true 40.11 -> 96.89, done=True, $0.018, 9s
+llm_plan      struggling    s0: 32 attempts, true 17.66 -> 86.02, done=True, $0.018, 9s
+llm_plan      struggling    s1: 32 attempts, true 19.79 -> 90.48, done=True, $0.018, 9s
+llm_plan      struggling    s2: 32 attempts, true 17.87 -> 92.85, done=True, $0.018, 9s
+llm_plan      9 lessons to run, at most $0.16
+llm_plan      nearly_there  s0: 32 attempts, true 80.18 -> 99.72, done=True, $0.018, 15s
+llm_plan      nearly_there  s1: 32 attempts, true 77.99 -> 99.85, done=True, $0.018, 13s
+llm_plan      nearly_there  s2: 32 attempts, true 77.58 -> 99.72, done=True, $0.018, 14s
+llm_plan      intermediate  s0: 32 attempts, true 37.4 -> 97.67, done=True, $0.018, 14s
+llm_plan      intermediate  s1: 32 attempts, true 42.33 -> 95.35, done=True, $0.018, 14s
+llm_plan      intermediate  s2: 32 attempts, true 40.11 -> 98.13, done=True, $0.019, 15s
+llm_plan      struggling    s0: 32 attempts, true 17.66 -> 74.75, done=True, $0.018, 14s
+llm_plan      struggling    s1: 32 attempts, true 19.79 -> 71.37, done=True, $0.018, 14s
+llm_plan      struggling    s2: 32 attempts, true 17.87 -> 81.41, done=True, $0.018, 14s
