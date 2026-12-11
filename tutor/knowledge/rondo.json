@@ -1,0 +1,15 @@
+{
+  "piece": "Rondo alla Turca",
+  "note": "Remarks describe the excerpt's notes (checked against tutor/lesson.py's melody). Fingering is left empty on purpose: fill it in and set \"verified\": true only after checking it at the piano.",
+  "bars": {
+    "0": {"remark": "Pickup: a quick turn around A4 (B4 A4 G#4 A4). G# is the only sharp.", "fingering": "", "verified": false},
+    "1": {"remark": "A longer C5, then a turn around C5 (D5 C5 B4 C5).", "fingering": "", "verified": false},
+    "2": {"remark": "The same shape a third higher: a longer E5, then a turn around E5 (F5 E5 D#5 E5). D# is the sharp.", "fingering": "", "verified": false},
+    "3": {"remark": "Up to the top: two turns around A5 (B5 A5 G#5 A5, twice), all quick notes.", "fingering": "", "verified": false},
+    "4": {"remark": "A long C6, down a third to A5, back up to C6, then two grace notes (G5 A5) leading on.", "fingering": "", "verified": false},
+    "5": {"remark": "Steps down B5 A5 G5, back up to A5, then grace notes G5 A5.", "fingering": "", "verified": false},
+    "6": {"remark": "Same as bar 5: steps down B5 A5 G5, back up to A5, then grace notes G5 A5.", "fingering": "", "verified": false},
+    "7": {"remark": "A plain scale down in even notes: B5 A5 G5 F#5. F# here, not F.", "fingering": "", "verified": false},
+    "8": {"remark": "Lands on a long E5, then E5 F5. F natural here, unlike the F# in bar 7.", "fingering": "", "verified": false}
+  }
+}

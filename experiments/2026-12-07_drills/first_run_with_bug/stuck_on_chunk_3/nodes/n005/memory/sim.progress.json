@@ -1,0 +1,324 @@
+{
+  "Rondo alla Turca": {
+    "assignment": {
+      "scope": 3,
+      "level": "full"
+    },
+    "history": [
+      {
+        "assignment": {
+          "scope": "whole",
+          "level": "full"
+        },
+        "score": 40,
+        "band": "chunk",
+        "decision": "beginner_lesson",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 0,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 0,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 1,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 1,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 2,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 2,
+          "level": "full"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "next_chunk",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "beginner"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "beginner"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "intermediate"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "intermediate"
+        },
+        "score": 100,
+        "band": "polish",
+        "decision": "harder",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 80,
+        "band": "simplify",
+        "decision": "repeat",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 78,
+        "band": "simplify",
+        "decision": "repeat",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 80,
+        "band": "simplify",
+        "decision": "repeat",
+        "feedback": "(preset)",
+        "reason": "(preset)",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "(preset)"
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "score": 82,
+        "band": "simplify",
+        "decision": "drill",
+        "feedback": "Nice tempo, and nearly everything is right. The one slip, in bar 8 on beat 2, is the same one as before. You played D#5, but the note is E5. It's the same E you just landed on in beat 1, so repeat it. Then step up to F5, a natural with no sharp. Let's try it another way: play just E5, E5, F5 slowly a few times, and say \"E, E, F\" out loud. Then play the whole two bars again.",
+        "reason": "Third failed full attempt, always bar 8's E5 played as D#5, so use an untried spot drill with a pattern tip.",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full",
+          "drill": {
+            "type": "spot",
+            "at": 10.667
+          }
+        },
+        "recording": "runs/scenarios/stuck_on_chunk_3/20261207-221553-drills/takes/take_c0d834acd57a.mid",
+        "tip_kind": "pattern",
+        "stuck_spot": {
+          "time": null,
+          "where": "bars 7\u20138, full",
+          "pitch": null,
+          "passage": {
+            "scope": 3,
+            "level": "full"
+          }
+        },
+        "mistakes": [
+          {
+            "type": "wrong_pitch",
+            "time": 10.667,
+            "pitch": 76
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "scope": 3,
+          "level": "full",
+          "drill": {
+            "type": "spot",
+            "at": 10.667
+          }
+        },
+        "score": 85,
+        "band": "polish",
+        "decision": "repeat",
+        "feedback": "Nice tempo, and your F#5, E5 start is clean. The second E5 in bar 8, beat 2 got skipped, so the pattern came out F#5 E5 F5 with a hole in it. Let's try it again with counting: say \"1 and, 2 and\" out loud. The notes are F#5 and E5 on beat 1, then E5 again and F5 on beat 2. Give the repeated E5 its own count.",
+        "reason": "First drill attempt missed the repeated E5 at bar 8 beat 2, so repeat the spot drill once with a counting tip.",
+        "next_assignment": {
+          "scope": 3,
+          "level": "full"
+        },
+        "recording": "runs/scenarios/stuck_on_chunk_3/20261207-221553-drills/takes/take_1a9d7cf698a7.mid",
+        "tip_kind": "counting",
+        "stuck_spot": {
+          "time": 10.667,
+          "where": "Bar 8, beat 2",
+          "pitch": 76,
+          "passage": {
+            "scope": 3,
+            "level": "full"
+          }
+        },
+        "mistakes": [
+          {
+            "type": "missed",
+            "time": 10.667,
+            "pitch": 76
+          }
+        ]
+      }
+    ]
+  }
+}

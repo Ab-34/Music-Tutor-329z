@@ -1,0 +1,13 @@
+{
+  "name": "chinmay_replay",
+  "description": "The real 2026-11-06 session after attempt 15 (bars 1-2, 5-6, 7-8 mastered; bars 3-4 only at beginner). The first 'like_16' replays attempt 16: 35 with mistakes in bars 1-4.",
+  "start": "chinmay_before_attempt_16",
+  "depth": 3,
+  "max_nodes": 39,
+  "seed": 0,
+  "outcomes": {
+    "like_16": {"score": 35, "errors_in": [0, 1]},
+    "shaky": {"score": 65},
+    "pass": {"score": 100}
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "piece": "Rondo alla Turca",
+    "time": 1.667,
+    "pitch": 71,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:27",
+    "last_seen": "2026-12-07T22:16:27",
+    "note": "Bar 1, beat 2: skipped the B4"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 3.5,
+    "pitch": 81,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:27",
+    "last_seen": "2026-12-07T22:16:27",
+    "note": "Bar 3, beat 1: played G5 instead of A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 4.5,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:27",
+    "last_seen": "2026-12-07T22:16:27",
+    "note": "Bar 3, beat 2: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 7.0,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:27",
+    "last_seen": "2026-12-07T22:16:27",
+    "note": "Bar 5, beat 2: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 7.314,
+    "pitch": 81,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:27",
+    "last_seen": "2026-12-07T22:16:27",
+    "note": "Bar 5, beat 2: played G#5 instead of A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 8.333,
+    "pitch": 81,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:27",
+    "last_seen": "2026-12-07T22:16:27",
+    "note": "Bar 6, beat 2: played B5 instead of A5"
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "piece": "Rondo alla Turca",
+    "time": 1.667,
+    "pitch": 71,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:12",
+    "last_seen": "2026-12-07T22:16:12",
+    "note": "Bar 1, beat 2: skipped the B4"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 3.5,
+    "pitch": 81,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:12",
+    "last_seen": "2026-12-07T22:16:12",
+    "note": "Bar 3, beat 1: played G5 instead of A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 4.5,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:12",
+    "last_seen": "2026-12-07T22:16:12",
+    "note": "Bar 3, beat 2: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 7.0,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:12",
+    "last_seen": "2026-12-07T22:16:12",
+    "note": "Bar 5, beat 2: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 8.333,
+    "pitch": 81,
+    "type": "wrong_pitch",
+    "count": 2,
+    "first_seen": "2026-12-07T22:16:12",
+    "last_seen": "2026-12-07T22:16:54",
+    "note": "Bar 6, beat 2: played B5 instead of A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 6.667,
+    "pitch": 79,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:54",
+    "last_seen": "2026-12-07T22:16:54",
+    "note": "Bar 5, beat 2: skipped the G5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 7.667,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:54",
+    "last_seen": "2026-12-07T22:16:54",
+    "note": "Bar 6, beat 1: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 8.0,
+    "pitch": 79,
+    "type": "timing",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:54",
+    "last_seen": "2026-12-07T22:16:54",
+    "note": "Bar 6, beat 2: the G5 came 288 ms early"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 8.629,
+    "pitch": 79,
+    "type": "timing",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:54",
+    "last_seen": "2026-12-07T22:16:54",
+    "note": "Bar 6, beat 2: the G5 came 77 ms late"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 8.648,
+    "pitch": 81,
+    "type": "timing",
+    "count": 1,
+    "first_seen": "2026-12-07T22:16:54",
+    "last_seen": "2026-12-07T22:16:54",
+    "note": "Bar 6, beat 2: the A5 came 77 ms late"
+  }
+]

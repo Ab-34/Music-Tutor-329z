@@ -1,0 +1,13 @@
+{
+  "name": "regression_after_mastery",
+  "description": "Every chunk mastered; the learner now plays the whole excerpt. Does a slip in one mastered section send them back through its whole lesson?",
+  "start": "all_chunks_mastered",
+  "depth": 3,
+  "max_nodes": 39,
+  "seed": 0,
+  "outcomes": {
+    "pass": {"score": 100},
+    "slip_7_8": {"score": 60, "errors_in": [3]},
+    "fail": {"score": 35}
+  }
+}

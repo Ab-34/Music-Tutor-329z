@@ -1,0 +1,82 @@
+[
+  {
+    "piece": "Rondo alla Turca",
+    "time": 9.0,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T21:02:44",
+    "last_seen": "2026-12-07T21:02:44",
+    "note": "Bar 7, beat 1: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 9.667,
+    "pitch": 78,
+    "type": "wrong_pitch",
+    "count": 2,
+    "first_seen": "2026-12-07T21:02:44",
+    "last_seen": "2026-12-07T21:04:06",
+    "note": "Bar 7, beat 2: played G#5 instead of F#5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 10.0,
+    "pitch": 76,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T21:02:44",
+    "last_seen": "2026-12-07T21:02:44",
+    "note": "Bar 8, beat 1: skipped the E5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 1.667,
+    "pitch": 71,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T21:04:06",
+    "last_seen": "2026-12-07T21:04:06",
+    "note": "Bar 1, beat 2: played C#5 instead of B4"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 1.833,
+    "pitch": 72,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T21:04:06",
+    "last_seen": "2026-12-07T21:04:06",
+    "note": "Bar 1, beat 2: skipped the C5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 3.0,
+    "pitch": 75,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T21:04:06",
+    "last_seen": "2026-12-07T21:04:06",
+    "note": "Bar 2, beat 2: played F5 instead of D#5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 7.0,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T21:04:06",
+    "last_seen": "2026-12-07T21:04:06",
+    "note": "Bar 5, beat 2: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 9.333,
+    "pitch": 79,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T21:04:06",
+    "last_seen": "2026-12-07T21:04:06",
+    "note": "Bar 7, beat 2: skipped the G5"
+  }
+]

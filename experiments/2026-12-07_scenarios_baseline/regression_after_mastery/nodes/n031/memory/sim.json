@@ -1,0 +1,82 @@
+[
+  {
+    "piece": "Rondo alla Turca",
+    "time": 1.667,
+    "pitch": 71,
+    "type": "missed",
+    "count": 3,
+    "first_seen": "2026-12-07T21:02:36",
+    "last_seen": "2026-12-07T21:05:13",
+    "note": "Bar 1, beat 2: skipped the B4"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 3.5,
+    "pitch": 81,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T21:02:36",
+    "last_seen": "2026-12-07T21:02:36",
+    "note": "Bar 3, beat 1: played G5 instead of A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 4.5,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T21:02:36",
+    "last_seen": "2026-12-07T21:02:36",
+    "note": "Bar 3, beat 2: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 7.0,
+    "pitch": 81,
+    "type": "missed",
+    "count": 1,
+    "first_seen": "2026-12-07T21:02:36",
+    "last_seen": "2026-12-07T21:02:36",
+    "note": "Bar 5, beat 2: skipped the A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 7.314,
+    "pitch": 81,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T21:02:36",
+    "last_seen": "2026-12-07T21:02:36",
+    "note": "Bar 5, beat 2: played G#5 instead of A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 8.333,
+    "pitch": 81,
+    "type": "wrong_pitch",
+    "count": 1,
+    "first_seen": "2026-12-07T21:02:36",
+    "last_seen": "2026-12-07T21:02:36",
+    "note": "Bar 6, beat 2: played B5 instead of A5"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 0.333,
+    "pitch": 68,
+    "type": "wrong_pitch",
+    "count": 2,
+    "first_seen": "2026-12-07T21:03:23",
+    "last_seen": "2026-12-07T21:05:13",
+    "note": "Pickup: played G4 instead of G#4"
+  },
+  {
+    "piece": "Rondo alla Turca",
+    "time": 2.667,
+    "pitch": 77,
+    "type": "missed",
+    "count": 2,
+    "first_seen": "2026-12-07T21:03:23",
+    "last_seen": "2026-12-07T21:05:13",
+    "note": "Bar 2, beat 2: skipped the F5"
+  }
+]
