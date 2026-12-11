@@ -238,10 +238,10 @@ parser is `anthropic/claude-haiku-5.5`. `python -m tutor.llm` prints the spend b
 | Detection, exact MIDI (Table 1) | `examples/rondo/manifest.jsonl` | `python -m eval.run_eval --system {text_llm,agent} --input midi --manifest examples/rondo/manifest.jsonl` |
 | Detection, synthesized audio, B0 (Table 1) | `examples/rondo/audio/` | `python -m eval.make_rondo_audio`, then `python -m eval.run_eval --system algorithmic --input audio --manifest examples/rondo/manifest_audio.jsonl --out runs/rondo_b0_audio` (free) |
 | Basic Pitch transcription F1 | same | `python -m eval.grade_transcription --manifest examples/rondo/manifest_audio.jsonl --limit 10` (free) |
-| Fixed-rules lessons (Table 2) | — | `python -m eval.run_lessons --policy rules --seeds 5` (free) |
 | Live Rondo session (Fig. 2) | `experiments/2026-11-06_chinmay_rondo/` | `python -m eval.rebuild_transcripts` |
 | Scenario trees (Fig. 3) | `experiments/2026-12-07_*` | `python -m eval.scenarios <name>` |
-| Q4: 26 fixed scenarios, judge | `runs/sim/scenarios/` (local) | `python -m eval.sim.scenarios respond`, `python -m eval.sim.judge` |
+| Q4: 26 fixed scenarios, judge (Table 2) | `experiments/2026-12-09_q4_scenarios/` | `python -m eval.sim.scenarios respond`, `python -m eval.sim.judge` |
+| Simulated lessons (negative result) | `experiments/2026-12-09_sim_lessons/` | `python -m eval.sim.run`, `python -m eval.sim.analyze` |
 | Für Elise pilot (Fig. 4) | `experiments/2026-12-09_elise_pilot/` | `python -m eval.elise_pilot --fig elise_pilot.pdf` (free) |
 
 ## Reproducing the MAESTRO evaluation
